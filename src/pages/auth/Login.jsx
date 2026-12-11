@@ -21,7 +21,7 @@ export default function Login() {
     resolver: yupResolver(loginSchema),
     mode: "onTouched",
     defaultValues: {
-      email: "",
+      phone: "",
       password: "",
     },
   });
@@ -35,7 +35,7 @@ export default function Login() {
 
       toast.success("Login validado com sucesso!");
 
-      navigate("/dashboard");
+      navigate("/traducao-presencial");
     } catch (error) {
       toast.error("Não foi possível realizar o login.");
     }
@@ -68,12 +68,12 @@ export default function Login() {
         className="space-y-5"
       >
         <Input
-          label="E-mail"
-          name="email"
-          type="email"
-          placeholder="exemplo@email.com"
+          label="Número de telefone"
+          name="phone"
+          type="tel"
+          placeholder="+244 923 000 000"
           register={register}
-          error={errors.email}
+          error={errors.phone}
         />
 
         {/* Palavra-passe */}

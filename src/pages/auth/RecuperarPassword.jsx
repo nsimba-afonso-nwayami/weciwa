@@ -18,7 +18,7 @@ export default function RecuperarPassword() {
     resolver: yupResolver(recuperarPasswordSchema),
     mode: "onTouched",
     defaultValues: {
-      email: "",
+      phone: "",
     },
   });
 
@@ -27,19 +27,19 @@ export default function RecuperarPassword() {
     try {
       await new Promise((resolve) => setTimeout(resolve, 2000));
 
-      console.log("E-mail para recuperação:", data.email);
+      console.log("Telefone para recuperação:", data.phone);
 
       toast.success("Pedido de recuperação realizado com sucesso!");
 
       navigate("/redefinir-password");
     } catch (error) {
-      toast.error("Não foi possível enviar o link de recuperação.");
+      toast.error("Não foi possível enviar o código de recuperação.");
     }
   };
 
   // Erros de validação
   const onInvalid = () => {
-    toast.error("Verifique o endereço de e-mail e tente novamente.");
+    toast.error("Verifique o número de telefone e tente novamente.");
   };
 
   return (
@@ -53,8 +53,8 @@ export default function RecuperarPassword() {
         </h1>
 
         <p className="mt-2 text-sm leading-6 text-gray-500">
-          Introduza o seu e-mail para receber as instruções de recuperação
-          da sua palavra-passe.
+          Introduza o seu número de telefone para receber o código de
+          recuperação da sua palavra-passe.
         </p>
       </div>
 
@@ -65,12 +65,12 @@ export default function RecuperarPassword() {
         className="space-y-5"
       >
         <Input
-          label="E-mail"
-          name="email"
-          type="email"
-          placeholder="exemplo@email.com"
+          label="Número de telefone"
+          name="phone"
+          type="tel"
+          placeholder="+244 923 000 000"
           register={register}
-          error={errors.email}
+          error={errors.phone}
         />
 
         <div className="pt-2">
@@ -80,7 +80,7 @@ export default function RecuperarPassword() {
             size="md"
             isLoading={isSubmitting}
           >
-            Enviar link de recuperação
+            Enviar código de recuperação
           </Button>
         </div>
       </form>
