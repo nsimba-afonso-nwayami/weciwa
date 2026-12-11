@@ -20,6 +20,7 @@ import VerificarEmail from "../pages/auth/VerificarEmail";
 //Dashboard
 import TraducaoPresencial from "../pages/dashboard/TraducaoPresencial";
 import TutorWeCiwa from "../pages/dashboard/TutorWeCiwa";
+import Praticar from "../pages/dashboard/Praticar";
 
 export default function AppRoutes() {
   return (
@@ -69,6 +70,7 @@ export default function AppRoutes() {
       <Route element={<DashboardLayout />}>
         <Route path="/traducao-presencial" element={<TraducaoPresencial />} />
         <Route path="/tutor-weciwa" element={<TutorWeCiwa />} />
+        <Route path="/praticar" element={<Praticar />} />
       </Route>
 
 
