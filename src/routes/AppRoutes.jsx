@@ -3,6 +3,7 @@ import { Routes, Route } from "react-router-dom";
 // Layouts
 import SiteLayout from "../layouts/SiteLayout";
 import AuthLayout from "../layouts/AuthLayout";
+import DashboardLayout from "../layouts/DashboardLayout";
 
 // Site
 import Privacidade from "../pages/site/Privacidade";
@@ -16,6 +17,9 @@ import RecuperarPassword from "../pages/auth/RecuperarPassword";
 import RedefinirPassword from "../pages/auth/RedefinirPassword";
 import VerificarEmail from "../pages/auth/VerificarEmail";
 
+//Dashboard
+import TraducaoPresencial from "../pages/dashboard/TraducaoPresencial";
+
 export default function AppRoutes() {
   return (
     <Routes>
@@ -27,17 +31,17 @@ export default function AppRoutes() {
       </Route>
 
       {/* Login */}
-      <Route element={<AuthLayout image="/img/auth/login.jpg" />}>
+      <Route element={<AuthLayout image="/img/auth/login.png" />}>
         <Route path="/" element={<Login />} />
       </Route>
 
       {/* Cadastro */}
-      <Route element={<AuthLayout image="/img/auth/cadastrar.jpg" />}>
+      <Route element={<AuthLayout image="/img/auth/cadastrar.png" />}>
         <Route path="/cadastrar" element={<Cadastrar />} />
       </Route>
 
       {/* Recuperação de palavra-passe */}
-      <Route element={<AuthLayout image="/img/auth/recuperar-password.jpg" />}>
+      <Route element={<AuthLayout image="/img/auth/recuperar-password.png" />}>
         <Route
           path="/recuperar-password"
           element={<RecuperarPassword />}
@@ -45,7 +49,7 @@ export default function AppRoutes() {
       </Route>
 
       {/* Redefinição de palavra-passe */}
-      <Route element={<AuthLayout image="/img/auth/redefinir-password.jpg" />}>
+      <Route element={<AuthLayout image="/img/auth/redefinir-password.png" />}>
         <Route
           path="/redefinir-password"
           element={<RedefinirPassword />}
@@ -53,12 +57,18 @@ export default function AppRoutes() {
       </Route>
 
       {/* Verificação de e-mail */}
-      <Route element={<AuthLayout image="/img/auth/verificar-email.jpg" />}>
+      <Route element={<AuthLayout image="/img/auth/verificar-email.png" />}>
         <Route
           path="/verificar-email"
           element={<VerificarEmail />}
         />
       </Route>
+
+      {/*Rotas do dashboard*/}
+      <Route element={<DashboardLayout />}>
+        <Route path="/traducao-presencial" element={<TraducaoPresencial />} />
+      </Route>
+
 
       {/* Página não encontrada */}
       <Route path="*" element={<NotFound />} />
