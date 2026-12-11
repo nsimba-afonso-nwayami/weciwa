@@ -1,14 +1,11 @@
-import { useState } from "react";
-
-import Button from "../../components/ui/Button";
-//import StatCard from "../../components/dashboard/StatCard";
+import TranslationPanel from "../../components/dashboard/traducao-presencial/TranslationPanel";
 
 export default function TraducaoPresencial() {
-
   return (
     <>
       <title>Tradução Presencial | WeCiwa</title>
 
+      <TranslationPanel />
     </>
   );
 }
