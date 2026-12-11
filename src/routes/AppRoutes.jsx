@@ -23,6 +23,7 @@ import TutorWeCiwa from "../pages/dashboard/TutorWeCiwa";
 import Praticar from "../pages/dashboard/Praticar";
 import Turmas from "../pages/dashboard/Turmas";
 import Perfil from "../pages/dashboard/Perfil";
+import Contactos from "../pages/dashboard/Contactos";
 
 export default function AppRoutes() {
   return (
@@ -75,6 +76,7 @@ export default function AppRoutes() {
         <Route path="/praticar" element={<Praticar />} />
         <Route path="/turmas" element={<Turmas />} />
         <Route path="/perfil" element={<Perfil />} />
+        <Route path="/contactos" element={<Perfil />} />
       </Route>
 
 
