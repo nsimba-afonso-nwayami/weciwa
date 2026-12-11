@@ -1,5 +1,4 @@
-
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import Button from "../../ui/Button";
 import Input from "../../ui/Input";
@@ -13,10 +12,21 @@ const availabilityOptions = [
   { value: "do-not-disturb", label: "Não incomodar" },
 ];
 
+const MAX_PHOTO_SIZE = 5 * 1024 * 1024;
+
+const allowedPhotoTypes = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+];
+
 export default function ProfilePanel() {
-  const phone = "+244940134292";
+  const photoInputRef = useRef(null);
 
   const [photo, setPhoto] = useState(null);
+  const [photoPreview, setPhotoPreview] = useState("");
+  const [photoError, setPhotoError] = useState("");
+
   const [name, setName] = useState("");
   const [spokenLanguage, setSpokenLanguage] = useState("pt-AO");
   const [receivedLanguage, setReceivedLanguage] = useState("pt-AO");
@@ -24,6 +34,8 @@ export default function ProfilePanel() {
 
   const [sharePresence, setSharePresence] = useState(true);
   const [shareReadReceipts, setShareReadReceipts] = useState(true);
+
+  const phone = "+244940134292";
 
   const sortedLanguages = useMemo(
     () =>
@@ -35,12 +47,37 @@ export default function ProfilePanel() {
     []
   );
 
+  useEffect(() => {
+    return () => {
+      if (photoPreview) {
+        URL.revokeObjectURL(photoPreview);
+      }
+    };
+  }, [photoPreview]);
+
   function handlePhotoChange(event) {
     const file = event.target.files?.[0];
 
     if (!file) return;
 
+    setPhotoError("");
+
+    if (!allowedPhotoTypes.includes(file.type)) {
+      setPhotoError("Formato inválido. Utilize JPEG, PNG ou WebP.");
+      event.target.value = "";
+      return;
+    }
+
+    if (file.size > MAX_PHOTO_SIZE) {
+      setPhotoError("A fotografia não pode ultrapassar 5 MB.");
+      event.target.value = "";
+      return;
+    }
+
+    const imageUrl = URL.createObjectURL(file);
+
     setPhoto(file);
+    setPhotoPreview(imageUrl);
   }
 
   function handleSubmit(event) {
@@ -126,12 +163,13 @@ export default function ProfilePanel() {
               </p>
             </div>
 
-            <div className="flex flex-col gap-7 sm:flex-row sm:items-start">
+            {/* Fotografia de perfil */}
+            <div className="flex flex-col gap-7 sm:flex-row sm:items-center">
               <div className="flex shrink-0 flex-col items-center sm:w-32">
                 <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border border-gray-200 bg-background">
-                  {photo ? (
+                  {photoPreview ? (
                     <img
-                      src={URL.createObjectURL(photo)}
+                      src={photoPreview}
                       alt="Fotografia de perfil"
                       className="h-full w-full object-cover"
                     />
@@ -146,30 +184,49 @@ export default function ProfilePanel() {
               </div>
 
               <div className="min-w-0 flex-1">
-                <label
-                  htmlFor="profilePhoto"
-                  className="mb-3 block text-sm font-medium text-text"
-                >
+                <p className="text-sm font-medium text-text">
                   Fotografia de perfil{" "}
                   <span className="font-normal text-gray-400">
                     (opcional)
                   </span>
-                </label>
+                </p>
+
+                <p className="mt-2 text-xs leading-6 text-gray-500">
+                  JPEG, PNG ou WebP, até 5 MB. Pode adicionar mais tarde.
+                </p>
 
                 <input
+                  ref={photoInputRef}
                   id="profilePhoto"
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
                   onChange={handlePhotoChange}
-                  className="block w-full cursor-pointer rounded-lg border border-gray-200 bg-white text-sm text-gray-500 file:mr-4 file:cursor-pointer file:border-0 file:bg-background file:px-4 file:py-3 file:text-sm file:font-medium file:text-orange-dark hover:file:bg-orange-primary/10"
+                  className="hidden"
                 />
 
-                <p className="mt-3 text-xs leading-6 text-gray-500">
-                  JPEG, PNG ou WebP, até 5 MB. Pode adicionar mais tarde.
-                </p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="mt-4"
+                  onClick={() => photoInputRef.current?.click()}
+                >
+                  <i className="fas fa-camera mr-2" />
+                  Alterar fotografia
+                </Button>
+
+                {photoError && (
+                  <p
+                    role="alert"
+                    className="mt-3 text-xs leading-5 text-red-600"
+                  >
+                    <i className="fas fa-exclamation-circle mr-1" />
+                    {photoError}
+                  </p>
+                )}
               </div>
             </div>
 
+            {/* Nome de apresentação */}
             <div className="mt-9 border-t border-gray-100 pt-7">
               <Input
                 label="Nome de apresentação"
