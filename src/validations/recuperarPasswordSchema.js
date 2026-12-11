@@ -1,15 +1,30 @@
 import * as yup from "yup";
+import { parsePhoneNumberFromString } from "libphonenumber-js";
 
 const recuperarPasswordSchema = yup.object({
-  email: yup
+  phone: yup
     .string()
     .trim()
-    .required("O e-mail é obrigatório.")
-    .email("Introduza um endereço de e-mail válido.")
+    .required("O número de telefone é obrigatório.")
     .test(
-      "no-spaces",
-      "O e-mail não pode conter espaços.",
-      (value) => !value || !/\s/.test(value)
+      "international-phone",
+      "Introduza o número com o indicativo internacional do país (ex.: +244).",
+      (value) => !value || value.startsWith("+")
+    )
+    .test(
+      "valid-phone",
+      "Introduza um número de telefone válido.",
+      (value) => {
+        if (!value || !value.startsWith("+")) return true;
+
+        try {
+          const phoneNumber = parsePhoneNumberFromString(value);
+
+          return phoneNumber ? phoneNumber.isValid() : false;
+        } catch {
+          return false;
+        }
+      }
     ),
 });
 
