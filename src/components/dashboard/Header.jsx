@@ -92,7 +92,7 @@ export default function Header({
             type="button"
             onClick={onMenuClick}
             aria-label="Abrir menu de navegação"
-            className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg text-text transition-colors hover:bg-background lg:hidden"
+            className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-text transition-colors hover:bg-background lg:hidden"
           >
             <i className="fas fa-bars text-lg" />
           </button>
@@ -111,7 +111,7 @@ export default function Header({
                 ? "Expandir menu"
                 : "Recolher menu"
             }
-            className="hidden h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-background hover:text-orange-dark lg:flex"
+            className="hidden h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-background hover:text-orange-dark lg:flex"
           >
             <i
               className={`fas ${
@@ -128,7 +128,7 @@ export default function Header({
             onClick={() => navigate(-1)}
             aria-label="Regressar à página anterior"
             title="Voltar"
-            className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-background hover:text-orange-dark"
+            className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-background hover:text-orange-dark"
           >
             <i className="fas fa-arrow-left" />
           </button>
@@ -146,7 +146,7 @@ export default function Header({
             type="button"
             onClick={() => setShowNotifications(true)}
             aria-label="Ver notificações"
-            className="relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-background hover:text-orange-dark"
+            className="relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-background hover:text-orange-dark"
           >
             <i className="fas fa-bell text-lg" />
 
@@ -182,7 +182,7 @@ export default function Header({
             onClick={handleLogout}
             title="Terminar sessão"
             aria-label="Terminar sessão"
-            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-red-50 hover:text-red-600"
+            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-red-50 hover:text-red-600"
           >
             <i className="fas fa-right-from-bracket text-lg" />
           </button>

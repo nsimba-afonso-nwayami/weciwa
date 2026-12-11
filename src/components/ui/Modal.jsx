@@ -69,7 +69,7 @@ export default function Modal({
             type="button"
             onClick={onClose}
             aria-label="Fechar modal"
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-background hover:text-orange-dark"
+            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-background hover:text-orange-dark"
           >
             <i className="fas fa-times text-lg" />
           </button>
