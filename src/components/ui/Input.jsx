@@ -6,12 +6,19 @@ export default function Input({
   register,
   error,
   helperText,
+  size = "md",
   className = "",
   ...props
 }) {
   const inputId = props.id || name;
   const errorMessage =
     typeof error === "string" ? error : error?.message;
+
+  const sizeClasses = {
+    sm: "px-3 py-2 text-xs",
+    md: "px-4 py-3 text-sm",
+    lg: "px-5 py-4 text-base",
+  };
 
   return (
     <div className="w-full">
@@ -39,8 +46,9 @@ export default function Input({
               : undefined
         }
         className={`
-          w-full rounded-lg border bg-white px-4 py-3
-          text-sm text-text outline-none
+          w-full rounded-lg border bg-white
+          ${sizeClasses[size] || sizeClasses.md}
+          text-text outline-none
           transition-all duration-300
           placeholder:text-gray-400
           focus:ring-2

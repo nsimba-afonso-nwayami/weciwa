@@ -6,12 +6,20 @@ export default function Select({
   register,
   error,
   helperText,
+  size = "md",
   className = "",
+  defaultValue = "",
   ...props
 }) {
   const selectId = props.id || name;
   const errorMessage =
     typeof error === "string" ? error : error?.message;
+
+  const sizeClasses = {
+    sm: "px-3 py-2 text-xs",
+    md: "px-4 py-3 text-sm",
+    lg: "px-5 py-4 text-base",
+  };
 
   return (
     <div className="w-full">
@@ -27,7 +35,7 @@ export default function Select({
       <select
         id={selectId}
         name={name}
-        defaultValue=""
+        defaultValue={defaultValue}
         {...(register && name ? register(name) : {})}
         aria-invalid={!!errorMessage}
         aria-describedby={
@@ -39,8 +47,10 @@ export default function Select({
         }
         className={`
           w-full cursor-pointer rounded-lg border bg-white
-          px-4 py-3 text-sm text-text outline-none
-          transition-all duration-300 focus:ring-2
+          ${sizeClasses[size] || sizeClasses.md}
+          text-text outline-none
+          transition-all duration-300
+          focus:ring-2
           ${
             errorMessage
               ? "border-red-500 focus:border-red-500 focus:ring-red-500/10"
