@@ -24,6 +24,9 @@ import Praticar from "../pages/dashboard/Praticar";
 import Turmas from "../pages/dashboard/Turmas";
 import Perfil from "../pages/dashboard/Perfil";
 import Contactos from "../pages/dashboard/Contactos";
+import Mensagens from "../pages/dashboard/Mensagens";
+import Grupos from "../pages/dashboard/Grupos";
+import AparelhosSeguranca from "../pages/dashboard/AparelhosSeguranca";
 
 export default function AppRoutes() {
   return (
@@ -77,6 +80,9 @@ export default function AppRoutes() {
         <Route path="/turmas" element={<Turmas />} />
         <Route path="/perfil" element={<Perfil />} />
         <Route path="/contactos" element={<Contactos />} />
+        <Route path="/mensagens" element={<Mensagens />} />
+        <Route path="/grupos" element={<Grupos />} />
+        <Route path="/aparelhos-seguranca" element={<AparelhosSeguranca />} />
       </Route>
 
 
