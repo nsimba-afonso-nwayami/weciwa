@@ -76,7 +76,7 @@ export default function AppRoutes() {
         <Route path="/praticar" element={<Praticar />} />
         <Route path="/turmas" element={<Turmas />} />
         <Route path="/perfil" element={<Perfil />} />
-        <Route path="/contactos" element={<Perfil />} />
+        <Route path="/contactos" element={<Contactos />} />
       </Route>
 
 
