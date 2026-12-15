@@ -1,23 +1,179 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-import Button from "../../ui/Button";
 import Select from "../../ui/Select";
+
+import MessageList from "../chat/MessageList";
+import MessageBubble from "../chat/MessageBubble";
+import MessageComposer from "../chat/MessageComposer";
 
 import languages from "../../../utils/languages";
 
 export default function TranslationPanel() {
   const [message, setMessage] = useState("");
+  const [messages, setMessages] = useState([]);
+
   const [userLanguage, setUserLanguage] = useState("pt-AO");
   const [otherLanguage, setOtherLanguage] = useState("en-GB");
 
-  const messages = [];
+  const [isThinking, setIsThinking] = useState(false);
+  const [speakingMessage, setSpeakingMessage] = useState(null);
+
+  const responseTimeoutRef = useRef(null);
+
+  const getLanguageName = (code) => {
+    return (
+      languages.find((language) => language.value === code)?.label || code
+    );
+  };
+
+  const getSimulatedTranslation = (text) => {
+    const translations = {
+      "olá": "Hello!",
+      "bom dia": "Good morning!",
+      "boa tarde": "Good afternoon!",
+      "boa noite": "Good evening!",
+      "como estás?": "How are you?",
+      "como está?": "How are you?",
+      "obrigado": "Thank you!",
+      "obrigada": "Thank you!",
+      "até logo": "See you later!",
+      "adeus": "Goodbye!",
+      "sim": "Yes.",
+      "não": "No.",
+      "tudo bem": "I'm fine.",
+    };
+
+    if (otherLanguage.startsWith("pt")) {
+      return text;
+    }
+
+    const normalized = text.trim().toLowerCase();
+
+    return (
+      translations[normalized] ||
+      `[Tradução simulada para ${getLanguageName(otherLanguage)}] ${text}`
+    );
+  };
+
+  const getSimulatedResponse = () => {
+    if (userLanguage.startsWith("pt")) {
+      return "Olá! Estou a ouvir. Como posso ajudar?";
+    }
+
+    if (otherLanguage.startsWith("pt")) {
+      return "Hello! I'm listening. How can I help you?";
+    }
+
+    return "Hello! How can I help you?";
+  };
+
+  const speakText = (text, id) => {
+    if (!("speechSynthesis" in window)) return;
+
+    window.speechSynthesis.cancel();
+
+    const utterance = new SpeechSynthesisUtterance(text);
+
+    utterance.lang = userLanguage;
+    utterance.rate = 0.95;
+
+    utterance.onstart = () => setSpeakingMessage(id);
+    utterance.onend = () => setSpeakingMessage(null);
+    utterance.onerror = () => setSpeakingMessage(null);
+
+    window.speechSynthesis.speak(utterance);
+  };
+
+  const handleToggleSpeech = (text, id) => {
+    if (speakingMessage === id) {
+      window.speechSynthesis.cancel();
+      setSpeakingMessage(null);
+      return;
+    }
+
+    speakText(text, id);
+  };
+
+  const simulateAIResponse = () => {
+    setIsThinking(true);
+
+    responseTimeoutRef.current = setTimeout(() => {
+      const response = getSimulatedResponse();
+
+      const aiMessage = {
+        id: Date.now() + 1,
+        type: "received",
+        content: response,
+        translation: response,
+        createdAt: new Date(),
+      };
+
+      setMessages((current) => [...current, aiMessage]);
+      setIsThinking(false);
+
+      speakText(response, aiMessage.id);
+    }, 1800);
+  };
+
+  const handleSendMessage = (event) => {
+    event.preventDefault();
+
+    const content = message.trim();
+
+    if (!content) return;
+
+    const newMessage = {
+      id: Date.now(),
+      type: "sent",
+      content,
+      translation: getSimulatedTranslation(content),
+      createdAt: new Date(),
+    };
+
+    setMessages((current) => [...current, newMessage]);
+    setMessage("");
+
+    simulateAIResponse();
+  };
+
+  const handleSendAudio = (audioDraft) => {
+    if (!audioDraft?.url) return;
+
+    const audioMessage = {
+      id: Date.now(),
+      type: "sent",
+      content: "Mensagem de áudio",
+      audioUrl: audioDraft.url,
+      createdAt: new Date(),
+    };
+
+    setMessages((current) => [...current, audioMessage]);
+
+    simulateAIResponse();
+  };
+
+  const handleSwapLanguages = () => {
+    setUserLanguage(otherLanguage);
+    setOtherLanguage(userLanguage);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (responseTimeoutRef.current) {
+        clearTimeout(responseTimeoutRef.current);
+      }
+
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, []);
 
   return (
-    <div className="mx-auto flex h-[calc(100dvh-8rem)] max-w-7xl flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
-
+    <div className="mx-auto flex h-[calc(100dvh-8rem)] w-full min-w-0 max-w-7xl flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
       {/* Cabeçalho */}
-      <div className="flex flex-col gap-4 border-b border-gray-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-7">
-        <div>
+      <div className="flex w-full min-w-0 shrink-0 flex-col gap-3 overflow-hidden border-b border-gray-100 bg-white px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div className="min-w-0">
           <h1 className="text-lg font-semibold tracking-tight text-text">
             Tradução presencial
           </h1>
@@ -27,109 +183,79 @@ export default function TranslationPanel() {
           </p>
         </div>
 
-        {/* Seleção de idiomas */}
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="w-44">
+        {/* Selecção de idiomas */}
+        <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto sm:shrink-0">
+          <div className="w-36 min-w-0 max-w-[calc((100vw-5rem)/2)] sm:w-44 sm:max-w-none">
             <Select
               name="userLanguage"
               options={languages}
               value={userLanguage}
               onChange={(event) => setUserLanguage(event.target.value)}
               size="sm"
-              className="rounded-full py-2"
+              className="w-full rounded-full py-2"
             />
           </div>
 
-          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-orange-primary/10 text-orange-dark">
+          <button
+            type="button"
+            onClick={handleSwapLanguages}
+            aria-label="Trocar idiomas"
+            title="Trocar idiomas"
+            className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-orange-primary/10 text-orange-dark transition-colors hover:bg-orange-primary/20"
+          >
             <i className="fas fa-arrows-left-right text-xs" />
-          </div>
+          </button>
 
-          <div className="w-44">
+          <div className="w-36 min-w-0 max-w-[calc((100vw-5rem)/2)] sm:w-44 sm:max-w-none">
             <Select
               name="otherLanguage"
               options={languages}
               value={otherLanguage}
               onChange={(event) => setOtherLanguage(event.target.value)}
               size="sm"
-              className="rounded-full py-2"
+              className="w-full rounded-full py-2"
             />
           </div>
         </div>
       </div>
 
-      {/* Conversa */}
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-background/60 p-5 sm:p-7">
-        {messages.length === 0 ? (
-          <div className="flex flex-1 flex-col items-center justify-center text-center">
-            <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-orange-primary/10 text-orange-dark">
-              <i className="fas fa-comments text-2xl" />
-            </div>
+      {/* Área da conversa */}
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background/60">
+        <MessageList
+          messages={messages}
+          isThinking={isThinking}
+          emptyTitle="A sua conversa começa aqui"
+          emptyDescription="Escreva uma mensagem ou grave um áudio para iniciar uma conversa. As mensagens e traduções aparecerão aqui."
+          emptyIcon="fa-comments"
+          className="mx-auto w-full max-w-4xl"
+          renderMessage={(item) => (
+            <MessageBubble
+              key={item.id}
+              sent={item.type === "sent"}
+              time={item.createdAt.toLocaleTimeString("pt-AO", {
+                hour: "2-digit",
+                minute: "2-digit",
+              })}
+              text={item.content}
+              audioUrl={item.audioUrl}
+              translation={item.translation}
+              translationLabel="Tradução simulada"
+              showSpeakButton={item.type === "received" && !item.audioUrl}
+              isSpeaking={speakingMessage === item.id}
+              onSpeak={() => handleToggleSpeech(item.content, item.id)}
+            />
+          )}
+        />
 
-            <h2 className="text-base font-semibold text-text">
-              A sua conversa começa aqui
-            </h2>
-
-            <p className="mt-2 max-w-sm text-sm leading-6 text-gray-500">
-              Escreva uma mensagem ou toque no microfone para conversar.
-              As mensagens e respetivas traduções aparecerão aqui.
-            </p>
-          </div>
-        ) : (
-          <div className="space-y-5">
-            {messages.map((item) => (
-              <div key={item.id}>
-                {/* Mensagens e traduções */}
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* Campo de mensagem */}
-      <div className="border-t border-gray-100 bg-white px-5 py-4 sm:px-7">
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-
-            if (!message.trim()) return;
-
-            setMessage("");
-          }}
-        >
-          <div className="flex items-center gap-2">
-            <div className="min-w-0 flex-1">
-              <input
-                type="text"
-                value={message}
-                onChange={(event) => setMessage(event.target.value)}
-                placeholder="Escreva uma mensagem..."
-                maxLength={1000}
-                className="h-11 w-full rounded-full border border-gray-200 bg-white px-5 text-sm text-text outline-none transition-all duration-300 placeholder:text-gray-400 focus:border-orange-primary focus:ring-2 focus:ring-orange-primary/10"
-              />
-            </div>
-
-            <button
-              type="button"
-              aria-label="Gravar mensagem de voz"
-              title="Gravar mensagem de voz"
-              className="flex cursor-pointer h-11 w-11 shrink-0 items-center justify-center rounded-full border border-gray-200 text-gray-500 transition-colors hover:border-orange-primary hover:bg-orange-primary/5 hover:text-orange-dark"
-            >
-              <i className="fas fa-microphone text-base" />
-            </button>
-
-            <Button
-              type="submit"
-              disabled={!message.trim()}
-              className="!h-11 !w-11 !rounded-full !p-0"
-            >
-              <i className="fas fa-paper-plane" />
-            </Button>
-          </div>
-
-          <p className="mt-2 px-2 text-right text-xs text-gray-400">
-            {message.length} caracteres
-          </p>
-        </form>
+        {/* Campo de mensagem */}
+        <MessageComposer
+          message={message}
+          onMessageChange={setMessage}
+          onSubmit={handleSendMessage}
+          onSendAudio={handleSendAudio}
+          showRecognition
+          placeholder="Escreva uma mensagem..."
+        />
       </div>
     </div>
   );
