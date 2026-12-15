@@ -141,11 +141,23 @@ export default function Header({
 
         {/* Ações do cabeçalho */}
         <div className="flex shrink-0 items-center gap-2 sm:gap-4">
+          {/* Mensagens */}
+          <button
+            type="button"
+            onClick={() => navigate("/mensagens")}
+            aria-label="Ver mensagens"
+            title="Mensagens"
+            className="relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-background hover:text-orange-dark"
+          >
+            <i className="fas fa-message text-lg" />
+          </button>
+
           {/* Notificações */}
           <button
             type="button"
             onClick={() => setShowNotifications(true)}
             aria-label="Ver notificações"
+            title="Notificações"
             className="relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-background hover:text-orange-dark"
           >
             <i className="fas fa-bell text-lg" />
