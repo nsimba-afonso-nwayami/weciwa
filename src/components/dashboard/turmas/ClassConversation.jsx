@@ -7,14 +7,12 @@ import MessageList from "../chat/MessageList";
 import MessageBubble from "../chat/MessageBubble";
 import MessageComposer from "../chat/MessageComposer";
 
-function formatDuration(seconds) {
-  const minutes = Math.floor(seconds / 60);
-  const remainingSeconds = seconds % 60;
+import useMediaCall, {
+  formatCallDuration,
+} from "../../../hooks/useMediaCall";
 
-  return `${String(minutes).padStart(2, "0")}:${String(
-    remainingSeconds
-  ).padStart(2, "0")}`;
-}
+import CallControls from "../chat/calls/CallControls";
+import CallInterface from "../chat/calls/CallInterface";
 
 export default function ClassConversation({ classData, onBack }) {
   const [message, setMessage] = useState("");
@@ -50,23 +48,18 @@ export default function ClassConversation({ classData, onBack }) {
   ]);
 
   const [isThinking, setIsThinking] = useState(false);
-  const [callType, setCallType] = useState(null);
-  const [isConnecting, setIsConnecting] = useState(false);
-  const [callError, setCallError] = useState("");
-  const [localStream, setLocalStream] = useState(null);
-
-  const [isMicrophoneEnabled, setIsMicrophoneEnabled] = useState(true);
-  const [isCameraEnabled, setIsCameraEnabled] = useState(true);
-  const [isCameraBusy, setIsCameraBusy] = useState(false);
-  const [isSpeakerEnabled, setIsSpeakerEnabled] = useState(true);
-
-  const [callDuration, setCallDuration] = useState(0);
-  const [isFullscreen, setIsFullscreen] = useState(false);
-  const [videoRefresh, setVideoRefresh] = useState(0);
 
   const responseTimeoutRef = useRef(null);
-  const localVideoRef = useRef(null);
-  const videoStageRef = useRef(null);
+
+  const call = useMediaCall();
+
+  const {
+    callType,
+    isConnecting,
+    callError,
+    startCall,
+    clearCallError,
+  } = call;
 
   const participants = classData.participants || [];
 
@@ -126,6 +119,7 @@ export default function ClassConversation({ classData, onBack }) {
       ]);
 
       setIsThinking(false);
+      responseTimeoutRef.current = null;
     }, 1800);
   }
 
@@ -167,154 +161,15 @@ export default function ClassConversation({ classData, onBack }) {
     simulateResponse("Enviei uma mensagem de áudio.");
   }
 
-  async function startCall(type) {
-    setCallError("");
-    setIsConnecting(true);
-
-    try {
-      if (!navigator.mediaDevices?.getUserMedia) {
-        throw new Error(
-          "O navegador não permite aceder à câmara ou ao microfone. Utilize uma ligação HTTPS ou localhost."
-        );
-      }
-
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: true,
-        video: type === "video",
-      });
-
-      setLocalStream(stream);
-      setCallType(type);
-      setCallDuration(0);
-      setIsMicrophoneEnabled(true);
-      setIsCameraEnabled(type === "video");
-      setIsSpeakerEnabled(true);
-    } catch (error) {
-      let errorMessage =
-        "Não foi possível iniciar a chamada. Verifique as permissões dos dispositivos.";
-
-      if (error.name === "NotAllowedError") {
-        errorMessage =
-          "O acesso ao microfone ou à câmara foi recusado. Autorize a utilização nas definições do navegador.";
-      } else if (error.name === "NotFoundError") {
-        errorMessage =
-          "Não foi encontrado um microfone ou uma câmara disponível.";
-      } else if (error.name === "NotReadableError") {
-        errorMessage =
-          "O microfone ou a câmara está a ser utilizado por outra aplicação.";
-      } else if (error.message) {
-        errorMessage = error.message;
-      }
-
-      setCallError(errorMessage);
-    } finally {
-      setIsConnecting(false);
-    }
-  }
-
-  async function toggleCamera() {
-    if (!localStream || isCameraBusy) return;
-
-    setIsCameraBusy(true);
-    setCallError("");
-
-    try {
-      if (isCameraEnabled) {
-        localStream.getVideoTracks().forEach((track) => {
-          localStream.removeTrack(track);
-          track.stop();
-        });
-
-        setIsCameraEnabled(false);
-        setVideoRefresh((current) => current + 1);
-      } else {
-        const cameraStream = await navigator.mediaDevices.getUserMedia({
-          video: true,
-          audio: false,
-        });
-
-        const tracks = cameraStream.getVideoTracks();
-
-        if (!tracks.length) {
-          throw new Error("Não foi possível obter imagem da câmara.");
-        }
-
-        tracks.forEach((track) => localStream.addTrack(track));
-
-        setIsCameraEnabled(true);
-        setVideoRefresh((current) => current + 1);
-      }
-    } catch (error) {
-      let errorMessage =
-        "Não foi possível activar a câmara. Verifique as permissões do navegador.";
-
-      if (error.name === "NotAllowedError") {
-        errorMessage = "O acesso à câmara foi recusado.";
-      } else if (error.name === "NotFoundError") {
-        errorMessage = "Não foi encontrada nenhuma câmara disponível.";
-      } else if (error.name === "NotReadableError") {
-        errorMessage = "A câmara está a ser utilizada por outra aplicação.";
-      } else if (error.message) {
-        errorMessage = error.message;
-      }
-
-      setCallError(errorMessage);
-    } finally {
-      setIsCameraBusy(false);
-    }
-  }
-
-  function toggleMicrophone() {
-    const nextValue = !isMicrophoneEnabled;
-
-    localStream?.getAudioTracks().forEach((track) => {
-      track.enabled = nextValue;
-    });
-
-    setIsMicrophoneEnabled(nextValue);
-  }
-
-  function endCall() {
-    localStream?.getTracks().forEach((track) => track.stop());
-
-    if (document.fullscreenElement) {
-      document.exitFullscreen?.().catch(() => {});
-    }
-
-    setLocalStream(null);
-    setCallType(null);
-    setCallDuration(0);
-    setIsCameraEnabled(false);
-    setIsMicrophoneEnabled(true);
-    setIsFullscreen(false);
-    setCallError("");
-  }
-
-  async function toggleFullscreen() {
-    const stage = videoStageRef.current;
-
-    if (!stage) return;
-
-    try {
-      if (document.fullscreenElement) {
-        await document.exitFullscreen();
-      } else {
-        await stage.requestFullscreen();
-      }
-    } catch {
-      setCallError(
-        "Não foi possível activar o ecrã inteiro neste navegador."
-      );
-    }
-  }
-
   function renderMessage(item) {
     return (
       <MessageBubble
         key={item.id}
         sent={item.type === "sent"}
         sender={item.sender}
-        groupSender={item.type === "received" ? item.sender : undefined}
+        groupSender={
+          item.type === "received" ? item.sender : undefined
+        }
         time={item.createdAt.toLocaleTimeString("pt-AO", {
           hour: "2-digit",
           minute: "2-digit",
@@ -324,46 +179,6 @@ export default function ClassConversation({ classData, onBack }) {
       />
     );
   }
-
-  useEffect(() => {
-    const video = localVideoRef.current;
-
-    if (!video || !localStream || callType !== "video") return;
-
-    video.srcObject = localStream;
-    video.play().catch(() => {});
-  }, [localStream, callType, videoRefresh]);
-
-  useEffect(() => {
-    function handleFullscreenChange() {
-      setIsFullscreen(Boolean(document.fullscreenElement));
-    }
-
-    document.addEventListener("fullscreenchange", handleFullscreenChange);
-
-    return () => {
-      document.removeEventListener(
-        "fullscreenchange",
-        handleFullscreenChange
-      );
-    };
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      localStream?.getTracks().forEach((track) => track.stop());
-    };
-  }, [localStream]);
-
-  useEffect(() => {
-    if (!callType) return undefined;
-
-    const interval = setInterval(() => {
-      setCallDuration((current) => current + 1);
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, [callType]);
 
   useEffect(() => {
     return () => {
@@ -392,11 +207,11 @@ export default function ClassConversation({ classData, onBack }) {
             </div>
 
             <div className="min-w-0">
-              <h1 className="truncate text-base font-semibold text-text">
+              <h1 className="truncate text-base font-semibold text-text dark:text-[#F5F5F5]">
                 {classData.name}
               </h1>
 
-              <p className="truncate text-xs text-gray-500">
+              <p className="truncate text-xs text-gray-500 dark:text-[#B0B0B0]">
                 {callType
                   ? callType === "video"
                     ? "Videochamada em curso"
@@ -406,9 +221,9 @@ export default function ClassConversation({ classData, onBack }) {
             </div>
 
             {callType && (
-              <div className="ml-2 hidden shrink-0 rounded-full bg-orange-primary/10 px-3 py-1.5 text-xs font-semibold tabular-nums text-orange-dark sm:block">
+              <div className="ml-2 hidden shrink-0 rounded-full bg-orange-primary/10 px-3 py-1.5 text-xs font-semibold tabular-nums text-orange-dark dark:bg-orange-primary/15 dark:text-orange-primary sm:block">
                 <i className="fas fa-clock mr-2" />
-                {formatDuration(callDuration)}
+                {formatCallDuration(call.callDuration)}
               </div>
             )}
           </div>
@@ -421,7 +236,7 @@ export default function ClassConversation({ classData, onBack }) {
                 disabled={isConnecting}
                 title="Chamada de voz"
                 aria-label="Iniciar chamada de voz"
-                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-orange-primary/10 text-orange-dark transition-colors hover:bg-orange-primary/20 disabled:opacity-40"
+                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-orange-primary/10 text-orange-dark transition-colors hover:bg-orange-primary/20 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-orange-primary/15 dark:text-orange-primary dark:hover:bg-orange-primary/25"
               >
                 <i className="fas fa-phone text-sm" />
               </button>
@@ -432,7 +247,7 @@ export default function ClassConversation({ classData, onBack }) {
                 disabled={isConnecting}
                 title="Videochamada"
                 aria-label="Iniciar videochamada"
-                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-orange-primary/10 text-orange-dark transition-colors hover:bg-orange-primary/20 disabled:opacity-40"
+                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-orange-primary/10 text-orange-dark transition-colors hover:bg-orange-primary/20 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-orange-primary/15 dark:text-orange-primary dark:hover:bg-orange-primary/25"
               >
                 <i className="fas fa-video text-sm" />
               </button>
@@ -442,62 +257,7 @@ export default function ClassConversation({ classData, onBack }) {
       }
       composer={
         callType ? (
-          <div className="flex items-center justify-center gap-5 py-3 sm:gap-8">
-            <button
-              type="button"
-              onClick={toggleMicrophone}
-              title={isMicrophoneEnabled ? "Desactivar microfone" : "Activar microfone"}
-              aria-label="Alternar microfone"
-              className={`flex h-12 w-12 cursor-pointer items-center justify-center rounded-full transition-colors ${
-                isMicrophoneEnabled
-                  ? "bg-gray-100 text-text hover:bg-gray-200"
-                  : "bg-red-50 text-red-600"
-              }`}
-            >
-              <i className={`fas ${isMicrophoneEnabled ? "fa-microphone" : "fa-microphone-slash"}`} />
-            </button>
-
-            {callType === "video" && (
-              <button
-                type="button"
-                onClick={toggleCamera}
-                disabled={isCameraBusy}
-                title={isCameraEnabled ? "Desactivar câmara" : "Activar câmara"}
-                aria-label="Alternar câmara"
-                className={`flex h-12 w-12 cursor-pointer items-center justify-center rounded-full transition-colors disabled:opacity-50 ${
-                  isCameraEnabled
-                    ? "bg-gray-100 text-text hover:bg-gray-200"
-                    : "bg-red-50 text-red-600"
-                }`}
-              >
-                <i className={`fas ${isCameraBusy ? "fa-spinner fa-spin" : isCameraEnabled ? "fa-video" : "fa-video-slash"}`} />
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={() => setIsSpeakerEnabled((current) => !current)}
-              title={isSpeakerEnabled ? "Desactivar som" : "Activar som"}
-              aria-label="Alternar som"
-              className={`flex h-12 w-12 cursor-pointer items-center justify-center rounded-full transition-colors ${
-                isSpeakerEnabled
-                  ? "bg-gray-100 text-text hover:bg-gray-200"
-                  : "bg-red-50 text-red-600"
-              }`}
-            >
-              <i className={`fas ${isSpeakerEnabled ? "fa-volume-high" : "fa-volume-xmark"}`} />
-            </button>
-
-            <button
-              type="button"
-              onClick={endCall}
-              title="Terminar chamada"
-              aria-label="Terminar chamada"
-              className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-red-500 text-white transition-colors hover:bg-red-600"
-            >
-              <i className="fas fa-phone-slash" />
-            </button>
-          </div>
+          <CallControls call={call} />
         ) : (
           <MessageComposer
             message={message}
@@ -512,105 +272,37 @@ export default function ClassConversation({ classData, onBack }) {
         )
       }
     >
-      {callType === "video" ? (
-        <div
-          ref={videoStageRef}
-          className={`relative h-full min-h-0 w-full overflow-hidden bg-gray-950 ${
-            isFullscreen ? "flex items-center justify-center" : ""
-          }`}
-        >
-          <video
-            ref={localVideoRef}
-            autoPlay
-            muted
-            playsInline
-            className={`absolute inset-0 h-full w-full object-cover ${
-              isCameraEnabled ? "block" : "hidden"
-            }`}
-          />
-
-          {!isCameraEnabled && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-gray-900 text-white">
-              <div className="flex h-28 w-28 items-center justify-center rounded-full bg-white/10 text-3xl">
-                <i className="fas fa-users" />
-              </div>
-
-              <p className="mt-5 text-lg font-medium">
-                Câmara desligada
-              </p>
-
-              <p className="mt-2 text-sm text-white/60">
-                Active a câmara para voltar a mostrar o vídeo.
-              </p>
-            </div>
-          )}
-
-          <div className="absolute left-4 top-4 rounded-xl bg-black/50 px-4 py-3 text-white backdrop-blur-sm sm:left-6 sm:top-6">
-            <span className="font-medium">{classData.name}</span>
-            <p className="mt-1 text-xs text-white/80">Videochamada</p>
-          </div>
-
-          <button
-            type="button"
-            onClick={toggleFullscreen}
-            title={isFullscreen ? "Sair do ecrã inteiro" : "Abrir em ecrã inteiro"}
-            aria-label={isFullscreen ? "Sair do ecrã inteiro" : "Abrir em ecrã inteiro"}
-            className="absolute right-4 top-4 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-sm hover:bg-black/70 sm:right-6 sm:top-6"
-          >
-            <i className={`fas ${isFullscreen ? "fa-compress" : "fa-expand"}`} />
-          </button>
-
-          <div className="absolute bottom-4 left-4 flex items-center gap-2 rounded-lg bg-black/50 px-3 py-2 text-xs text-white backdrop-blur-sm sm:bottom-6 sm:left-6">
-            <span className={`h-2 w-2 rounded-full ${isMicrophoneEnabled ? "bg-green-400" : "bg-red-400"}`} />
-            Microfone {isMicrophoneEnabled ? "activo" : "desactivado"}
-          </div>
-
-          {callError && (
-            <div role="alert" className="absolute bottom-4 left-1/2 z-10 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-xl border border-red-200 bg-white p-3 text-sm text-red-700 shadow-lg">
-              <div className="flex items-start gap-3">
-                <i className="fas fa-exclamation-circle mt-0.5" />
-                <span className="min-w-0 flex-1">{callError}</span>
-                <button type="button" onClick={() => setCallError("")} aria-label="Fechar aviso" className="shrink-0 cursor-pointer">
-                  <i className="fas fa-times" />
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
-      ) : callType === "audio" ? (
-        <div className="flex h-full min-h-0 flex-col items-center justify-center bg-gradient-to-br from-orange-50 via-white to-orange-100 px-6">
-          <div className="flex h-32 w-32 items-center justify-center rounded-full bg-orange-primary/15 text-4xl text-orange-dark sm:h-40 sm:w-40">
-            <i className="fas fa-users" />
-          </div>
-
-          <h2 className="mt-8 text-xl font-semibold text-text">
-            {classData.name}
-          </h2>
-
-          <p className="mt-2 text-sm text-gray-500">Chamada de voz em grupo</p>
-
-          <p className="mt-6 text-sm font-medium tabular-nums text-text">
-            {formatDuration(callDuration)}
-          </p>
-
-          <p className="mt-5 text-xs text-gray-400">
-            Interface de demonstração
-          </p>
-        </div>
+      {callType ? (
+        <CallInterface
+          call={call}
+          participantName={classData.name}
+          participantInitials="TM"
+          participantIcon="fa-users"
+        />
       ) : (
         <div className="flex h-full min-h-0 flex-col">
           {callError && (
-            <div role="alert" className="mx-4 mt-3 flex shrink-0 items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+            <div
+              role="alert"
+              className="mx-4 mt-3 flex shrink-0 items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300"
+            >
               <i className="fas fa-exclamation-circle mt-0.5" />
+
               <div className="min-w-0 flex-1">{callError}</div>
-              <button type="button" onClick={() => setCallError("")} aria-label="Fechar aviso" className="shrink-0 cursor-pointer">
+
+              <button
+                type="button"
+                onClick={clearCallError}
+                aria-label="Fechar aviso"
+                className="shrink-0 cursor-pointer"
+              >
                 <i className="fas fa-times" />
               </button>
             </div>
           )}
 
           {isConnecting && (
-            <div className="mx-4 mt-3 flex shrink-0 items-center gap-2 rounded-xl bg-orange-primary/10 p-3 text-sm text-orange-dark">
+            <div className="mx-4 mt-3 flex shrink-0 items-center gap-2 rounded-xl bg-orange-primary/10 p-3 text-sm text-orange-dark dark:bg-orange-primary/15 dark:text-orange-primary">
               <i className="fas fa-spinner fa-spin" />
               A aguardar autorização dos dispositivos...
             </div>

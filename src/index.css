@@ -170,3 +170,10 @@ textarea {
 .dark * {
   scrollbar-color: #555555 transparent;
 }
+
+
+/* Elementos da videochamada sempre brancos nos dois temas */
+.video-call-white,
+.video-call-white * {
+  color: #FFFFFF !important;
+}

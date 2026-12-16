@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 
@@ -220,7 +221,7 @@ export default function Sidebar({
 
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-gray-200 bg-white transition-[width,transform,background-color,border-color] duration-300 ease-in-out dark:border-gray-700 dark:bg-gray-900 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-gray-200 bg-white transition-[width,transform,background-color,border-color] duration-300 ease-in-out dark:border-[#383838] dark:bg-[#171717] ${
           isOpen ? "translate-x-0" : "-translate-x-full"
         } ${
           isCollapsed ? "lg:w-20" : "lg:w-72"
@@ -228,7 +229,7 @@ export default function Sidebar({
       >
         {/* Logótipo e controlo do Sidebar */}
         <div
-          className={`flex h-16 shrink-0 items-center border-b border-gray-100 dark:border-gray-700 ${
+          className={`flex h-16 shrink-0 items-center border-b border-gray-100 dark:border-[#383838] ${
             isCollapsed
               ? "justify-between px-5 lg:justify-center lg:px-0"
               : "justify-between px-6"
@@ -264,7 +265,7 @@ export default function Sidebar({
                   ? "Expandir menu"
                   : "Recolher menu"
               }
-              className="hidden h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-background hover:text-orange-dark lg:flex"
+              className="hidden h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-background hover:text-orange-dark dark:text-[#B0B0B0] dark:hover:bg-[#2D2D2D] dark:hover:text-orange-primary lg:flex"
             >
               <i
                 className={`fas ${
@@ -280,7 +281,7 @@ export default function Sidebar({
               type="button"
               onClick={onClose}
               aria-label="Fechar menu"
-              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-background hover:text-text lg:hidden"
+              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-background hover:text-text dark:text-[#B0B0B0] dark:hover:bg-[#2D2D2D] dark:hover:text-[#F5F5F5] lg:hidden"
             >
               <i className="fas fa-times text-lg" />
             </button>
@@ -296,7 +297,7 @@ export default function Sidebar({
           }`}
         >
           <p
-            className={`text-[11px] font-semibold uppercase tracking-wider text-gray-400 ${
+            className={`text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-[#929292] ${
               isCollapsed ? "lg:hidden" : ""
             }`}
           >
@@ -322,7 +323,7 @@ export default function Sidebar({
                 `group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors duration-200 ${
                   isActive
                     ? "bg-orange-primary/10 text-orange-dark dark:bg-orange-primary/15 dark:text-orange-primary"
-                    : "text-gray-600 hover:bg-background hover:text-orange-dark dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-orange-primary"
+                    : "text-gray-600 hover:bg-background hover:text-orange-dark dark:text-[#B0B0B0] dark:hover:bg-[#2D2D2D] dark:hover:text-orange-primary"
                 } ${
                   isCollapsed
                     ? "lg:justify-center lg:px-0"
@@ -336,7 +337,7 @@ export default function Sidebar({
                     className={`${item.icon} w-5 shrink-0 text-center text-base ${
                       isActive
                         ? "text-orange-primary"
-                        : "text-gray-400 group-hover:text-orange-primary"
+                        : "text-gray-400 group-hover:text-orange-primary dark:text-[#929292] dark:group-hover:text-orange-primary"
                     }`}
                   />
 
@@ -355,12 +356,12 @@ export default function Sidebar({
 
         {/* Preferências */}
         <div
-          className={`shrink-0 border-t border-gray-100 py-4 dark:border-gray-700 ${
+          className={`shrink-0 border-t border-gray-100 py-4 dark:border-[#383838] ${
             isCollapsed ? "px-3" : "px-6"
           }`}
         >
           <p
-            className={`mb-3 px-2 text-[11px] font-semibold uppercase tracking-wider text-gray-400 ${
+            className={`mb-3 px-2 text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-[#929292] ${
               isCollapsed ? "lg:hidden" : ""
             }`}
           >
@@ -372,7 +373,7 @@ export default function Sidebar({
             type="button"
             onClick={() => setShowNotifications(true)}
             title={isCollapsed ? "Notificações" : undefined}
-            className={`flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-gray-600 transition-colors hover:bg-background hover:text-orange-dark dark:text-gray-300 dark:hover:bg-gray-800 ${
+            className={`flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-gray-600 transition-colors hover:bg-background hover:text-orange-dark dark:text-[#B0B0B0] dark:hover:bg-[#2D2D2D] dark:hover:text-orange-primary ${
               isCollapsed ? "lg:justify-center lg:px-0" : ""
             }`}
           >
@@ -396,7 +397,7 @@ export default function Sidebar({
 
             {unreadCount > 0 && (
               <span
-                className={`rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-semibold text-red-600 ${
+                className={`rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-semibold text-red-600 dark:bg-red-500/10 dark:text-red-400 ${
                   isCollapsed ? "lg:hidden" : ""
                 }`}
               >
@@ -414,7 +415,7 @@ export default function Sidebar({
                 ? `Aparência: ${themeLabels[themePreference]}`
                 : undefined
             }
-            className={`mt-1 flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-gray-600 transition-colors hover:bg-background hover:text-orange-dark dark:text-gray-300 dark:hover:bg-gray-800 ${
+            className={`mt-1 flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-gray-600 transition-colors hover:bg-background hover:text-orange-dark dark:text-[#B0B0B0] dark:hover:bg-[#2D2D2D] dark:hover:text-orange-primary ${
               isCollapsed ? "lg:justify-center lg:px-0" : ""
             }`}
           >
@@ -431,7 +432,7 @@ export default function Sidebar({
             </span>
 
             <span
-              className={`text-xs text-gray-400 ${
+              className={`text-xs text-gray-400 dark:text-[#929292] ${
                 isCollapsed ? "lg:hidden" : ""
               }`}
             >
@@ -442,7 +443,7 @@ export default function Sidebar({
 
         {/* Minha conta e terminar sessão */}
         <div
-          className={`shrink-0 border-t border-gray-100 py-3 dark:border-gray-700 ${
+          className={`shrink-0 border-t border-gray-100 py-3 dark:border-[#383838] ${
             isCollapsed ? "px-3" : "px-5"
           }`}
         >
@@ -453,8 +454,8 @@ export default function Sidebar({
             className={({ isActive }) =>
               `flex items-center gap-3 rounded-lg p-2 transition-colors ${
                 isActive
-                  ? "bg-orange-primary/10"
-                  : "hover:bg-background dark:hover:bg-gray-800"
+                  ? "bg-orange-primary/10 dark:bg-orange-primary/15"
+                  : "hover:bg-background dark:hover:bg-[#2D2D2D]"
               } ${
                 isCollapsed ? "lg:justify-center" : ""
               }`
@@ -473,7 +474,7 @@ export default function Sidebar({
                 Minha conta
               </p>
 
-              <p className="mt-0.5 text-[11px] text-gray-400">
+              <p className="mt-0.5 text-[11px] text-gray-400 dark:text-[#929292]">
                 Utilizador
               </p>
             </div>
@@ -484,7 +485,7 @@ export default function Sidebar({
             type="button"
             onClick={handleLogout}
             title={isCollapsed ? "Terminar sessão" : undefined}
-            className={`mt-1 flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-gray-500 transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/10 ${
+            className={`mt-1 flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-gray-500 transition-colors hover:bg-red-50 hover:text-red-600 dark:text-[#B0B0B0] dark:hover:bg-red-500/10 dark:hover:text-red-400 ${
               isCollapsed ? "lg:justify-center lg:px-0" : ""
             }`}
           >
@@ -523,13 +524,13 @@ export default function Sidebar({
                 key={notification.id}
                 type="button"
                 onClick={() => handleOpenNotification(notification)}
-                className={`flex w-full cursor-pointer gap-3 rounded-lg border border-gray-200 p-4 text-left transition-colors hover:border-orange-primary/50 hover:bg-background dark:border-gray-700 ${
+                className={`flex w-full cursor-pointer gap-3 rounded-lg border border-gray-200 p-4 text-left transition-colors hover:border-orange-primary/50 hover:bg-background dark:border-[#383838] dark:hover:bg-[#2D2D2D] ${
                   notification.unread
-                    ? "bg-orange-primary/5"
-                    : "bg-white dark:bg-gray-800"
+                    ? "bg-orange-primary/5 dark:bg-orange-primary/10"
+                    : "bg-white dark:bg-[#242424]"
                 }`}
               >
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-orange-primary/10 text-orange-dark">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-orange-primary/10 text-orange-dark dark:bg-orange-primary/15 dark:text-orange-primary">
                   <i className={`${notification.icon} text-base`} />
                 </div>
 
@@ -563,7 +564,7 @@ export default function Sidebar({
               <div className="py-10 text-center">
                 <i className="fas fa-bell-slash text-3xl text-gray-300" />
 
-                <p className="mt-3 text-sm font-medium text-gray-700 dark:text-gray-200">
+                <p className="mt-3 text-sm font-medium text-gray-700 dark:text-[#D5D5D5]">
                   Sem notificações
                 </p>
 
@@ -597,8 +598,8 @@ export default function Sidebar({
               Voltar às notificações
             </button>
 
-            <div className="flex items-start gap-4 border-b border-gray-100 pb-5 dark:border-gray-700">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-orange-primary/10 text-orange-dark">
+            <div className="flex items-start gap-4 border-b border-gray-100 pb-5 dark:border-[#383838]">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-orange-primary/10 text-orange-dark dark:bg-orange-primary/15 dark:text-orange-primary">
                 <i className={`${selectedNotification.icon} text-xl`} />
               </div>
 
@@ -618,12 +619,12 @@ export default function Sidebar({
                 Mensagem
               </h4>
 
-              <p className="text-sm leading-7 text-gray-600 dark:text-gray-300">
+              <p className="text-sm leading-7 text-gray-600 dark:text-[#C4C4C4]">
                 {selectedNotification.content}
               </p>
             </div>
 
-            <div className="flex items-center gap-2 border-t border-gray-100 pt-4 dark:border-gray-700">
+            <div className="flex items-center gap-2 border-t border-gray-100 pt-4 dark:border-[#383838]">
               <i className="fas fa-check-circle text-sm text-orange-primary" />
 
               <span className="text-xs text-gray-500">
