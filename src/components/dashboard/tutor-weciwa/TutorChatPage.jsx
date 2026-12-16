@@ -234,11 +234,6 @@ export default function TutorChatPage({
           onSendAudio={handleSendAudio}
           showRecognition={settings?.features?.recognition !== false}
           placeholder="Escreva uma mensagem..."
-          helperText={
-            settings?.features?.speech !== false
-              ? "Leitura automática em voz alta"
-              : "Leitura automática desactivada"
-          }
           maxLength={1000}
           inputLabel="Escrever mensagem para o Tutor WeCiwa"
         />

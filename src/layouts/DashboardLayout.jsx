@@ -1,8 +1,8 @@
+
 import { useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
 
 import Sidebar from "../components/dashboard/Sidebar";
-import Header from "../components/dashboard/Header";
 
 const SIDEBAR_STORAGE_KEY = "weciwa-sidebar-collapsed";
 
@@ -22,42 +22,36 @@ export default function DashboardLayout() {
     );
   }, [isSidebarCollapsed]);
 
-  const handleOpenSidebar = () => {
-    setIsSidebarOpen(true);
-  };
-
-  const handleCloseSidebar = () => {
-    setIsSidebarOpen(false);
-  };
-
   const handleToggleSidebar = () => {
     setIsSidebarCollapsed((previous) => !previous);
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* Sidebar */}
+    <div className="relative h-dvh overflow-hidden bg-background">
       <Sidebar
         isOpen={isSidebarOpen}
-        onClose={handleCloseSidebar}
+        onClose={() => setIsSidebarOpen(false)}
         isCollapsed={isSidebarCollapsed}
+        onToggleCollapse={handleToggleSidebar}
       />
 
-      {/* Área principal */}
+      {/* Botão de abrir o menu em dispositivos móveis */}
+      <button
+        type="button"
+        onClick={() => setIsSidebarOpen(true)}
+        aria-label="Abrir menu de navegação"
+        title="Abrir menu"
+        className="fixed left-4 top-3 z-40 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white text-gray-600 shadow-sm transition-colors hover:bg-orange-primary/10 hover:text-orange-dark lg:hidden"
+      >
+        <i className="fas fa-bars text-lg" />
+      </button>
+
       <div
-        className={`min-h-screen transition-[padding] duration-300 ${
+        className={`h-dvh overflow-hidden transition-[padding] duration-300 ${
           isSidebarCollapsed ? "lg:pl-20" : "lg:pl-72"
         }`}
       >
-        {/* Header */}
-        <Header
-          onMenuClick={handleOpenSidebar}
-          onToggleSidebar={handleToggleSidebar}
-          isSidebarCollapsed={isSidebarCollapsed}
-        />
-
-        {/* Conteúdo das páginas */}
-        <main className="px-5 pb-8 pt-24 sm:px-8">
+        <main className="h-full overflow-hidden px-5 pb-4 pt-16 sm:px-8 lg:px-10 lg:pt-4">
           <Outlet />
         </main>
       </div>

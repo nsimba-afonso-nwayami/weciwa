@@ -53,29 +53,29 @@ export default function MessageComposer({
   };
 
   return (
-    <div className="min-w-0 shrink-0 border-t border-gray-100 bg-white px-3 py-3 sm:px-5">
-      <div className="mx-auto w-full min-w-0 max-w-4xl">
-        {audioError && (
-          <div className="mb-3 flex items-start gap-2 rounded-lg border border-red-100 bg-red-50 px-3 py-2.5">
-            <i className="fas fa-circle-exclamation mt-0.5 text-sm text-red-500" />
+    <div className="mx-auto w-full max-w-4xl px-3 pb-3 sm:px-5">
+      {audioError && (
+        <div className="mb-3 flex items-start gap-2 rounded-2xl border border-red-100 bg-red-50 px-3 py-2.5">
+          <i className="fas fa-circle-exclamation mt-0.5 text-sm text-red-500" />
 
-            <p className="min-w-0 flex-1 text-xs leading-5 text-red-600">
-              {audioError}
-            </p>
+          <p className="min-w-0 flex-1 text-xs leading-5 text-red-600">
+            {audioError}
+          </p>
 
-            <button
-              type="button"
-              onClick={clearAudioError}
-              aria-label="Fechar aviso"
-              className="shrink-0 cursor-pointer text-red-400 hover:text-red-600"
-            >
-              <i className="fas fa-xmark" />
-            </button>
-          </div>
-        )}
+          <button
+            type="button"
+            onClick={clearAudioError}
+            aria-label="Fechar aviso"
+            className="shrink-0 cursor-pointer text-red-400 hover:text-red-600"
+          >
+            <i className="fas fa-xmark" />
+          </button>
+        </div>
+      )}
 
+      <div className="rounded-3xl border border-gray-200 bg-white shadow-[0_4px_20px_rgba(0,0,0,0.07)] transition-all duration-200 focus-within:border-orange-primary/60 focus-within:shadow-[0_4px_24px_rgba(242,139,80,0.12)]">
         {isRecording ? (
-          <div className="flex min-w-0 items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center justify-between gap-3 px-4 py-3">
             <div className="flex min-w-0 items-center gap-3">
               <span className="relative flex h-3 w-3 shrink-0">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-400 opacity-75" />
@@ -116,7 +116,7 @@ export default function MessageComposer({
             </div>
           </div>
         ) : audioDraft ? (
-          <div className="flex min-w-0 flex-wrap items-center gap-3">
+          <div className="flex min-w-0 flex-wrap items-center gap-3 px-4 py-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-orange-primary/10 text-orange-dark">
               <i className="fas fa-microphone" />
             </div>
@@ -154,18 +154,16 @@ export default function MessageComposer({
           </div>
         ) : (
           <form onSubmit={onSubmit} className="min-w-0">
-            <div className="flex min-w-0 items-center gap-2">
-              <div className="min-w-0 flex-1">
-                <input
-                  type="text"
-                  value={message}
-                  onChange={(event) => onMessageChange(event.target.value)}
-                  placeholder={placeholder}
-                  aria-label={inputLabel}
-                  maxLength={maxLength}
-                  className="h-11 w-full min-w-0 rounded-full border border-gray-200 bg-gray-50 px-4 text-sm text-text outline-none transition-colors placeholder:text-gray-400 focus:border-orange-primary focus:bg-white focus:ring-2 focus:ring-orange-primary/10 sm:px-5"
-                />
-              </div>
+            <div className="flex min-w-0 items-center gap-2 px-3 py-2">
+              <input
+                type="text"
+                value={message}
+                onChange={(event) => onMessageChange(event.target.value)}
+                placeholder={placeholder}
+                aria-label={inputLabel}
+                maxLength={maxLength}
+                className="h-10 min-w-0 flex-1 border-0 bg-transparent px-2 text-sm text-text outline-none placeholder:text-gray-400 focus:ring-0"
+              />
 
               {showRecognition && (
                 <button
@@ -173,7 +171,7 @@ export default function MessageComposer({
                   onClick={startRecording}
                   aria-label="Gravar mensagem de áudio"
                   title="Gravar mensagem de áudio"
-                  className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-gray-200 text-gray-500 transition-colors hover:border-orange-primary hover:bg-orange-primary/5 hover:text-orange-dark"
+                  className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-orange-primary/10 hover:text-orange-dark"
                 >
                   <i className="fas fa-microphone text-base" />
                 </button>
@@ -184,21 +182,23 @@ export default function MessageComposer({
                 disabled={!message.trim()}
                 aria-label="Enviar mensagem"
                 title="Enviar mensagem"
-                className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-orange-primary text-white transition-colors hover:bg-orange-dark disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-orange-primary text-white transition-colors hover:bg-orange-dark disabled:cursor-not-allowed disabled:opacity-40"
               >
-                <i className="fas fa-paper-plane text-sm" />
+                <i className="fas fa-arrow-up text-sm" />
               </button>
             </div>
 
-            <div className="mt-2 flex min-w-0 items-center justify-between gap-3 px-2">
-              <span className="min-w-0 truncate text-xs text-gray-400">
-                {helperText || " "}
-              </span>
+            {(helperText || message.length > 0) && (
+              <div className="flex min-w-0 items-center justify-between gap-3 px-5 pb-2">
+                <span className="min-w-0 truncate text-xs text-gray-400">
+                  {helperText || " "}
+                </span>
 
-              <span className="shrink-0 text-xs text-gray-400">
-                {message.length}/{maxLength}
-              </span>
-            </div>
+                <span className="shrink-0 text-xs text-gray-400">
+                  {message.length}/{maxLength}
+                </span>
+              </div>
+            )}
           </form>
         )}
       </div>
