@@ -85,7 +85,7 @@ export default function Sidebar({
           }`}
         >
           <NavLink
-            to="/dashboard"
+            to="/traducao-presencial"
             onClick={onClose}
             title="WECIWA"
             className="flex items-center"
