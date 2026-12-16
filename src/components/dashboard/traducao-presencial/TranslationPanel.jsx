@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import Select from "../../ui/Select";
 
+import ConversationLayout from "../chat/ConversationLayout";
 import MessageList from "../chat/MessageList";
 import MessageBubble from "../chat/MessageBubble";
 import MessageComposer from "../chat/MessageComposer";
@@ -20,13 +21,13 @@ export default function TranslationPanel() {
 
   const responseTimeoutRef = useRef(null);
 
-  const getLanguageName = (code) => {
+  function getLanguageName(code) {
     return (
       languages.find((language) => language.value === code)?.label || code
     );
-  };
+  }
 
-  const getSimulatedTranslation = (text) => {
+  function getSimulatedTranslation(text) {
     const translations = {
       "olá": "Hello!",
       "bom dia": "Good morning!",
@@ -53,9 +54,9 @@ export default function TranslationPanel() {
       translations[normalized] ||
       `[Tradução simulada para ${getLanguageName(otherLanguage)}] ${text}`
     );
-  };
+  }
 
-  const getSimulatedResponse = () => {
+  function getSimulatedResponse() {
     if (userLanguage.startsWith("pt")) {
       return "Olá! Estou a ouvir. Como posso ajudar?";
     }
@@ -65,9 +66,9 @@ export default function TranslationPanel() {
     }
 
     return "Hello! How can I help you?";
-  };
+  }
 
-  const speakText = (text, id) => {
+  function speakText(text, id) {
     if (!("speechSynthesis" in window)) return;
 
     window.speechSynthesis.cancel();
@@ -82,9 +83,11 @@ export default function TranslationPanel() {
     utterance.onerror = () => setSpeakingMessage(null);
 
     window.speechSynthesis.speak(utterance);
-  };
+  }
 
-  const handleToggleSpeech = (text, id) => {
+  function handleToggleSpeech(text, id) {
+    if (!("speechSynthesis" in window)) return;
+
     if (speakingMessage === id) {
       window.speechSynthesis.cancel();
       setSpeakingMessage(null);
@@ -92,9 +95,9 @@ export default function TranslationPanel() {
     }
 
     speakText(text, id);
-  };
+  }
 
-  const simulateAIResponse = () => {
+  function simulateAIResponse() {
     setIsThinking(true);
 
     responseTimeoutRef.current = setTimeout(() => {
@@ -113,14 +116,14 @@ export default function TranslationPanel() {
 
       speakText(response, aiMessage.id);
     }, 1800);
-  };
+  }
 
-  const handleSendMessage = (event) => {
+  function handleSendMessage(event) {
     event.preventDefault();
 
     const content = message.trim();
 
-    if (!content) return;
+    if (!content || isThinking) return;
 
     const newMessage = {
       id: Date.now(),
@@ -134,10 +137,10 @@ export default function TranslationPanel() {
     setMessage("");
 
     simulateAIResponse();
-  };
+  }
 
-  const handleSendAudio = (audioDraft) => {
-    if (!audioDraft?.url) return;
+  function handleSendAudio(audioDraft) {
+    if (!audioDraft?.url || isThinking) return;
 
     const audioMessage = {
       id: Date.now(),
@@ -150,12 +153,32 @@ export default function TranslationPanel() {
     setMessages((current) => [...current, audioMessage]);
 
     simulateAIResponse();
-  };
+  }
 
-  const handleSwapLanguages = () => {
+  function handleSwapLanguages() {
     setUserLanguage(otherLanguage);
     setOtherLanguage(userLanguage);
-  };
+  }
+
+  function renderMessage(item) {
+    return (
+      <MessageBubble
+        key={item.id}
+        sent={item.type === "sent"}
+        time={item.createdAt.toLocaleTimeString("pt-AO", {
+          hour: "2-digit",
+          minute: "2-digit",
+        })}
+        text={item.content}
+        audioUrl={item.audioUrl}
+        translation={item.translation}
+        translationLabel="Tradução simulada"
+        showSpeakButton={item.type === "received" && !item.audioUrl}
+        isSpeaking={speakingMessage === item.id}
+        onSpeak={() => handleToggleSpeech(item.content, item.id)}
+      />
+    );
+  }
 
   useEffect(() => {
     return () => {
@@ -170,84 +193,61 @@ export default function TranslationPanel() {
   }, []);
 
   return (
-    <div className="mx-auto flex h-[calc(100dvh-8rem)] w-full min-w-0 max-w-7xl flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
-      {/* Cabeçalho */}
-      <div className="flex w-full min-w-0 shrink-0 flex-col gap-3 overflow-hidden border-b border-gray-100 bg-white px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <div className="min-w-0">
-          <h1 className="text-lg font-semibold tracking-tight text-text">
-            Tradução presencial
-          </h1>
+    <ConversationLayout
+      header={
+        <>
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-orange-primary/10 text-orange-dark">
+              <i className="fas fa-language" />
+            </div>
 
-          <p className="mt-1 text-sm text-gray-500">
-            Converse sem barreiras linguísticas.
-          </p>
-        </div>
+            <div className="min-w-0">
+              <h1 className="truncate text-base font-semibold text-text">
+                Tradução presencial
+              </h1>
 
-        {/* Selecção de idiomas */}
-        <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto sm:shrink-0">
-          <div className="w-36 min-w-0 max-w-[calc((100vw-5rem)/2)] sm:w-44 sm:max-w-none">
-            <Select
-              name="userLanguage"
-              options={languages}
-              value={userLanguage}
-              onChange={(event) => setUserLanguage(event.target.value)}
-              size="sm"
-              className="w-full rounded-full py-2"
-            />
+              <p className="truncate text-xs text-gray-500">
+                Converse sem barreiras linguísticas.
+              </p>
+            </div>
           </div>
 
-          <button
-            type="button"
-            onClick={handleSwapLanguages}
-            aria-label="Trocar idiomas"
-            title="Trocar idiomas"
-            className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-orange-primary/10 text-orange-dark transition-colors hover:bg-orange-primary/20"
-          >
-            <i className="fas fa-arrows-left-right text-xs" />
-          </button>
+          <div className="flex w-full min-w-0 flex-wrap items-center justify-end gap-2 sm:w-auto sm:shrink-0">
+            <div className="w-36 min-w-0 max-w-[calc((100vw-5rem)/2)] sm:w-44 sm:max-w-none">
+              <Select
+                name="userLanguage"
+                options={languages}
+                value={userLanguage}
+                onChange={(event) => setUserLanguage(event.target.value)}
+                size="sm"
+                className="w-full rounded-full py-2"
+              />
+            </div>
 
-          <div className="w-36 min-w-0 max-w-[calc((100vw-5rem)/2)] sm:w-44 sm:max-w-none">
-            <Select
-              name="otherLanguage"
-              options={languages}
-              value={otherLanguage}
-              onChange={(event) => setOtherLanguage(event.target.value)}
-              size="sm"
-              className="w-full rounded-full py-2"
-            />
+            <button
+              type="button"
+              onClick={handleSwapLanguages}
+              aria-label="Trocar idiomas"
+              title="Trocar idiomas"
+              className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-orange-primary/10 text-orange-dark transition-colors hover:bg-orange-primary/20"
+            >
+              <i className="fas fa-arrows-left-right text-xs" />
+            </button>
+
+            <div className="w-36 min-w-0 max-w-[calc((100vw-5rem)/2)] sm:w-44 sm:max-w-none">
+              <Select
+                name="otherLanguage"
+                options={languages}
+                value={otherLanguage}
+                onChange={(event) => setOtherLanguage(event.target.value)}
+                size="sm"
+                className="w-full rounded-full py-2"
+              />
+            </div>
           </div>
-        </div>
-      </div>
-
-      {/* Área da conversa */}
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background/60">
-        <MessageList
-          messages={messages}
-          isThinking={isThinking}
-          emptyTitle="A sua conversa começa aqui"
-          emptyDescription="Escreva uma mensagem ou grave um áudio para iniciar uma conversa. As mensagens e traduções aparecerão aqui."
-          emptyIcon="fa-comments"
-          className="mx-auto w-full max-w-4xl"
-          renderMessage={(item) => (
-            <MessageBubble
-              key={item.id}
-              sent={item.type === "sent"}
-              time={item.createdAt.toLocaleTimeString("pt-AO", {
-                hour: "2-digit",
-                minute: "2-digit",
-              })}
-              text={item.content}
-              audioUrl={item.audioUrl}
-              translation={item.translation}
-              translationLabel="Tradução simulada"
-              showSpeakButton={item.type === "received" && !item.audioUrl}
-              isSpeaking={speakingMessage === item.id}
-              onSpeak={() => handleToggleSpeech(item.content, item.id)}
-            />
-          )}
-        />
-
-        {/* Campo de mensagem */}
+        </>
+      }
+      composer={
         <MessageComposer
           message={message}
           onMessageChange={setMessage}
@@ -256,7 +256,17 @@ export default function TranslationPanel() {
           showRecognition
           placeholder="Escreva uma mensagem..."
         />
-      </div>
-    </div>
+      }
+    >
+      <MessageList
+        messages={messages}
+        isThinking={isThinking}
+        renderMessage={renderMessage}
+        emptyTitle="A sua conversa começa aqui"
+        emptyDescription="Escreva uma mensagem ou grave um áudio para iniciar uma conversa. As mensagens e traduções aparecerão aqui."
+        emptyIcon="fa-comments"
+        className="h-full min-h-0 overflow-y-auto overscroll-contain px-4 py-5"
+      />
+    </ConversationLayout>
   );
 }

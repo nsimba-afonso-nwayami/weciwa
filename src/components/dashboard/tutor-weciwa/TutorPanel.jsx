@@ -1,11 +1,11 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 import Button from "../../ui/Button";
 
 import ConversationModal from "./ConversationModal";
 import LearningPlanModal from "./LearningPlanModal";
 import AssessmentModal from "./AssessmentModal";
-import TutorChatModal from "./TutorChatModal";
 
 import languages from "../../../utils/languages";
 
@@ -25,8 +25,9 @@ const learningAreas = [
 ];
 
 export default function TutorPanel() {
+  const navigate = useNavigate();
+
   const [showConversationModal, setShowConversationModal] = useState(false);
-  const [showChatModal, setShowChatModal] = useState(false);
   const [showLearningModal, setShowLearningModal] = useState(false);
   const [showAssessmentModal, setShowAssessmentModal] = useState(false);
 
@@ -36,8 +37,6 @@ export default function TutorPanel() {
   const [objective, setObjective] = useState("Conversar no dia-a-dia");
   const [duration, setDuration] = useState("10 minutos");
 
-  const [conversationSettings, setConversationSettings] = useState(null);
-
   const selectedLanguage =
     languages.find((item) => item.value === language)?.label || "Inglês";
 
@@ -45,9 +44,15 @@ export default function TutorPanel() {
     learningAreas.find((item) => item.value === area)?.label || "Geral";
 
   function startConversation(settings) {
-    setConversationSettings(settings);
     setShowConversationModal(false);
-    setShowChatModal(true);
+
+    navigate("/tutor-weciwa/conversa", {
+      state: {
+        language: selectedLanguage,
+        area: selectedArea,
+        settings,
+      },
+    });
   }
 
   function startAssessment() {
@@ -158,14 +163,6 @@ export default function TutorPanel() {
         area={area}
         setArea={setArea}
         onStart={startConversation}
-      />
-
-      <TutorChatModal
-        isOpen={showChatModal}
-        onClose={() => setShowChatModal(false)}
-        language={selectedLanguage}
-        area={selectedArea}
-        settings={conversationSettings}
       />
 
       <LearningPlanModal

@@ -14,21 +14,52 @@ const levelOptions = [
   { value: "misto", label: "Misto" },
 ];
 
-export default function CreateClassModal({ isOpen, onClose }) {
+export default function CreateClassModal({
+  isOpen,
+  onClose,
+  onCreate,
+}) {
   const [name, setName] = useState("");
   const [language, setLanguage] = useState("en-GB");
   const [level, setLevel] = useState("iniciante");
 
+  function handleClose() {
+    setName("");
+    setLanguage("en-GB");
+    setLevel("iniciante");
+    onClose();
+  }
+
   function handleSubmit(event) {
     event.preventDefault();
 
-    // A criação efectiva da turma será integrada posteriormente.
+    if (!name.trim()) return;
+
+    const selectedLanguage = languages.find(
+      (item) => item.value === language
+    );
+
+    const selectedLevel = levelOptions.find(
+      (item) => item.value === level
+    );
+
+    onCreate?.({
+      name: name.trim(),
+      language,
+      languageLabel: selectedLanguage?.label || language,
+      level,
+      levelLabel: selectedLevel?.label || level,
+    });
+
+    setName("");
+    setLanguage("en-GB");
+    setLevel("iniciante");
   }
 
   return (
     <Modal
       isOpen={isOpen}
-      onClose={onClose}
+      onClose={handleClose}
       title="Criar turma"
       size="md"
     >

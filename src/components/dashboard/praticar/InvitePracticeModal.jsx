@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import Button from "../../ui/Button";
 import Input from "../../ui/Input";
@@ -13,15 +13,33 @@ const validityOptions = [
   { value: "7", label: "7 dias" },
 ];
 
-export default function InvitePracticeModal({ isOpen, onClose }) {
+export default function InvitePracticeModal({
+  isOpen,
+  onClose,
+  onInvite,
+}) {
   const [contact, setContact] = useState("");
   const [language, setLanguage] = useState("en-GB");
   const [validity, setValidity] = useState("1");
 
+  useEffect(() => {
+    if (!isOpen) {
+      setContact("");
+      setLanguage("en-GB");
+      setValidity("1");
+    }
+  }, [isOpen]);
+
   function handleSubmit(event) {
     event.preventDefault();
 
-    // O envio do convite será integrado posteriormente.
+    if (!contact.trim()) return;
+
+    onInvite?.({
+      contact,
+      language,
+      validity,
+    });
   }
 
   return (
@@ -37,7 +55,7 @@ export default function InvitePracticeModal({ isOpen, onClose }) {
             label="Contacto"
             name="contact"
             type="text"
-            placeholder="Pesquisar contacto"
+            placeholder="Nome do contacto"
             value={contact}
             onChange={(event) => setContact(event.target.value)}
           />

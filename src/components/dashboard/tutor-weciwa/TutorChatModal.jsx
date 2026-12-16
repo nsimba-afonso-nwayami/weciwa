@@ -1,8 +1,10 @@
 import { useState } from "react";
 
-import Button from "../../ui/Button";
-import Input from "../../ui/Input";
 import Modal from "../../ui/Modal";
+
+import MessageList from "../chat/MessageList";
+import MessageBubble from "../chat/MessageBubble";
+import MessageComposer from "../chat/MessageComposer";
 
 export default function TutorChatModal({
   isOpen,
@@ -12,13 +14,56 @@ export default function TutorChatModal({
   settings,
 }) {
   const [message, setMessage] = useState("");
+  const [messages, setMessages] = useState([]);
 
-  function handleSubmit(event) {
-    event.preventDefault();
+  function getCurrentTime() {
+    return new Date().toLocaleTimeString("pt-PT", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  }
 
-    if (!message.trim()) return;
+  function handleSendMessage(content) {
+    const text = typeof content === "string" ? content.trim() : message.trim();
 
+    if (!text) return;
+
+    const newMessage = {
+      id: Date.now(),
+      type: "sent",
+      content: text,
+      createdAt: getCurrentTime(),
+    };
+
+    setMessages((previous) => [...previous, newMessage]);
     setMessage("");
+  }
+
+  function handleSendAudio(audioDraft) {
+    if (!audioDraft?.url) return;
+
+    const newMessage = {
+      id: Date.now(),
+      type: "sent",
+      content: "Mensagem de áudio",
+      audioUrl: audioDraft.url,
+      audioBlob: audioDraft.blob,
+      createdAt: getCurrentTime(),
+    };
+
+    setMessages((previous) => [...previous, newMessage]);
+  }
+
+  function renderMessage(item) {
+    return (
+      <MessageBubble
+        key={item.id}
+        sent={item.type === "sent"}
+        text={item.content}
+        audioUrl={item.audioUrl}
+        time={item.createdAt}
+      />
+    );
   }
 
   return (
@@ -28,10 +73,11 @@ export default function TutorChatModal({
       title="Tutor WeCiwa"
       size="lg"
     >
-      <div className="space-y-5">
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-sm font-medium text-text">
+      <div className="flex min-h-[420px] flex-col gap-5">
+        {/* Informações da sessão */}
+        <div className="flex shrink-0 items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="truncate text-sm font-medium text-text">
               {language} · {area}
             </p>
 
@@ -45,66 +91,36 @@ export default function TutorChatModal({
           </span>
         </div>
 
-        <div className="flex min-h-[280px] flex-col items-center justify-center rounded-xl bg-background/60 px-5 py-8 text-center">
-          <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-orange-primary/10 text-orange-dark">
-            <i className="fas fa-comments text-2xl" />
-          </div>
-
-          <h2 className="text-base font-semibold text-text">
-            Escreva uma mensagem para começar a praticar.
-          </h2>
-
-          <p className="mt-2 max-w-sm text-sm leading-6 text-gray-500">
-            Converse com o Tutor WeCiwa e pratique o idioma ao seu ritmo.
-          </p>
+        {/* Histórico de mensagens */}
+        <div className="min-h-[280px] min-w-0 flex-1 overflow-hidden rounded-xl bg-background/60">
+          <MessageList
+            messages={messages}
+            renderMessage={renderMessage}
+            emptyTitle="Comece a sua conversa"
+            emptyDescription="Escreva uma mensagem ou grave um áudio para começar a praticar o idioma."
+            emptyIcon="fa-comments"
+            className="h-full min-h-[280px] max-h-[360px] overflow-y-auto overscroll-contain px-4 py-5"
+          />
         </div>
 
-        <form onSubmit={handleSubmit}>
-          <div className="flex items-center gap-2">
-            <div className="min-w-0 flex-1">
-              <Input
-                name="tutorMessage"
-                value={message}
-                onChange={(event) => setMessage(event.target.value)}
-                placeholder="Escreva uma mensagem..."
-                size="md"
-                className="!h-11 !rounded-full !py-0"
-                maxLength={1000}
-              />
-            </div>
-
-            {settings?.features?.recognition !== false && (
-              <button
-                type="button"
-                aria-label="Gravar mensagem de voz"
-                title="Gravar mensagem de voz"
-                className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-gray-200 text-gray-500 transition-colors hover:border-orange-primary hover:bg-orange-primary/5 hover:text-orange-dark"
-              >
-                <i className="fas fa-microphone text-base" />
-              </button>
-            )}
-
-            <Button
-              type="submit"
-              disabled={!message.trim()}
-              className="!h-11 !w-11 !shrink-0 !rounded-full !p-0"
-            >
-              <i className="fas fa-paper-plane" />
-            </Button>
-          </div>
-
-          <div className="mt-2 flex items-center justify-between px-2">
-            <span className="text-xs text-gray-400">
-              {settings?.features?.speech !== false
+        {/* Compositor de mensagens */}
+        <div className="shrink-0">
+          <MessageComposer
+            message={message}
+            onMessageChange={setMessage}
+            onSubmit={handleSendMessage}
+            onSendAudio={handleSendAudio}
+            showRecognition={settings?.features?.recognition !== false}
+            placeholder="Escreva uma mensagem..."
+            helperText={
+              settings?.features?.speech !== false
                 ? "Leitura automática em voz alta"
-                : "Leitura automática desactivada"}
-            </span>
-
-            <span className="text-xs text-gray-400">
-              {message.length}/1000
-            </span>
-          </div>
-        </form>
+                : "Leitura automática desactivada"
+            }
+            maxLength={1000}
+            inputLabel="Escrever mensagem para o Tutor WeCiwa"
+          />
+        </div>
       </div>
     </Modal>
   );

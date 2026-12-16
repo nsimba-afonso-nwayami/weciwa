@@ -45,7 +45,8 @@ export default function CreateGroupModal({
           />
 
           <p className="mt-5 text-sm leading-7 text-gray-500">
-            Depois de criar, escolha os contactos que pretende convidar.
+            Depois de criar, poderá convidar os contactos que pretende
+            adicionar ao grupo.
           </p>
         </div>
 
@@ -62,6 +63,7 @@ export default function CreateGroupModal({
             type="submit"
             disabled={!groupName.trim()}
           >
+            <i className="fas fa-plus mr-2" />
             Criar grupo
           </Button>
         </div>
