@@ -31,56 +31,216 @@ const importOptions = [
   },
 ];
 
-const emptyMessages = {
-  contacts: {
-    title: "Ainda não existem contactos nesta lista.",
-    description:
-      "Quando aceitar ou receber um pedido de contacto, os seus contactos aparecerão aqui.",
-    icon: "fas fa-address-book",
+const initialContacts = [
+  {
+    id: 1,
+    name: "Maria João",
+    phone: "+244 923 456 789",
+    initials: "MJ",
+    online: true,
   },
-  received: {
-    title: "Não existem pedidos recebidos.",
-    description: "Os pedidos de contacto que receber aparecerão aqui.",
-    icon: "fas fa-inbox",
+  {
+    id: 2,
+    name: "Paulo Manuel",
+    phone: "+244 934 567 890",
+    initials: "PM",
+    online: false,
   },
-  sent: {
-    title: "Não existem pedidos enviados.",
-    description: "Os convites que enviar aparecerão aqui.",
-    icon: "fas fa-paper-plane",
+  {
+    id: 3,
+    name: "Ana Isabel",
+    phone: "+244 945 678 901",
+    initials: "AI",
+    online: true,
   },
-  blocked: {
-    title: "Não existem contactos bloqueados.",
-    description: "Os contactos que bloquear aparecerão aqui.",
-    icon: "fas fa-user-slash",
+  {
+    id: 4,
+    name: "Carlos Pedro",
+    phone: "+244 956 789 012",
+    initials: "CP",
+    online: false,
   },
-};
+];
+
+const initialReceived = [
+  {
+    id: 5,
+    name: "João Miguel",
+    phone: "+244 927 123 456",
+    initials: "JM",
+    mutual: "Pedido recebido recentemente",
+  },
+  {
+    id: 6,
+    name: "Sofia António",
+    phone: "+244 933 456 123",
+    initials: "SA",
+    mutual: "Pedido recebido ontem",
+  },
+];
+
+const initialSent = [
+  {
+    id: 7,
+    name: "Pedro Afonso",
+    phone: "+244 922 345 678",
+    initials: "PA",
+    date: "Enviado hoje",
+  },
+];
+
+const initialBlocked = [
+  {
+    id: 8,
+    name: "Contacto bloqueado",
+    phone: "+244 911 222 333",
+    initials: "CB",
+  },
+];
 
 export default function ContactsPanel() {
   const fileInputRef = useRef(null);
 
   const [activeTab, setActiveTab] = useState("contacts");
   const [phone, setPhone] = useState("");
+
   const [feedback, setFeedback] = useState("");
   const [feedbackType, setFeedbackType] = useState("success");
+
+  const [contacts, setContacts] = useState(initialContacts);
+  const [receivedRequests, setReceivedRequests] = useState(initialReceived);
+  const [sentRequests, setSentRequests] = useState(initialSent);
+  const [blockedContacts, setBlockedContacts] = useState(initialBlocked);
 
   const [activeImport, setActiveImport] = useState("");
   const [selectedFile, setSelectedFile] = useState(null);
   const [showInformation, setShowInformation] = useState(false);
 
-  const currentEmptyMessage = emptyMessages[activeTab];
+  const [searchTerm, setSearchTerm] = useState("");
+
+  function showFeedback(message, type = "success") {
+    setFeedback(message);
+    setFeedbackType(type);
+  }
+
+  function getInitials(name) {
+    return name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part.charAt(0).toUpperCase())
+      .join("");
+  }
 
   function handleSendRequest(event) {
     event.preventDefault();
 
-    if (!phone.trim()) {
-      setFeedbackType("error");
-      setFeedback("Introduza o número de telemóvel.");
+    const normalizedPhone = phone.trim();
+
+    if (!normalizedPhone) {
+      showFeedback("Introduza o número de telemóvel.", "error");
       return;
     }
 
-    setFeedbackType("success");
-    setFeedback("Pedido de contacto simulado com sucesso.");
+    const allContacts = [
+      ...contacts,
+      ...receivedRequests,
+      ...sentRequests,
+      ...blockedContacts,
+    ];
+
+    const alreadyExists = allContacts.some(
+      (contact) => contact.phone === normalizedPhone
+    );
+
+    if (alreadyExists) {
+      showFeedback(
+        "Este número já existe nas suas listas de contactos.",
+        "error"
+      );
+      return;
+    }
+
+    const newRequest = {
+      id: Date.now(),
+      name: "Novo contacto",
+      phone: normalizedPhone,
+      initials: "NC",
+      date: "Enviado agora",
+    };
+
+    setSentRequests((current) => [newRequest, ...current]);
     setPhone("");
+    setActiveTab("sent");
+
+    showFeedback("Pedido de contacto enviado com sucesso.");
+  }
+
+  function handleAcceptRequest(request) {
+    const newContact = {
+      id: request.id,
+      name: request.name,
+      phone: request.phone,
+      initials: request.initials,
+      online: false,
+    };
+
+    setContacts((current) => [newContact, ...current]);
+
+    setReceivedRequests((current) =>
+      current.filter((item) => item.id !== request.id)
+    );
+
+    showFeedback(`${request.name} foi adicionado aos seus contactos.`);
+    setActiveTab("contacts");
+  }
+
+  function handleRejectRequest(requestId) {
+    setReceivedRequests((current) =>
+      current.filter((item) => item.id !== requestId)
+    );
+
+    showFeedback("Pedido de contacto recusado.", "info");
+  }
+
+  function handleCancelRequest(requestId) {
+    setSentRequests((current) =>
+      current.filter((item) => item.id !== requestId)
+    );
+
+    showFeedback("Pedido de contacto cancelado.", "info");
+  }
+
+  function handleBlockContact(contact) {
+    setBlockedContacts((current) => [
+      {
+        ...contact,
+        online: false,
+      },
+      ...current,
+    ]);
+
+    setContacts((current) =>
+      current.filter((item) => item.id !== contact.id)
+    );
+
+    showFeedback(`${contact.name} foi bloqueado.`, "info");
+  }
+
+  function handleUnblockContact(contact) {
+    setBlockedContacts((current) =>
+      current.filter((item) => item.id !== contact.id)
+    );
+
+    setContacts((current) => [
+      {
+        ...contact,
+        online: false,
+      },
+      ...current,
+    ]);
+
+    showFeedback(`${contact.name} foi desbloqueado.`);
   }
 
   function handleImportSelection(option) {
@@ -91,13 +251,15 @@ export default function ContactsPanel() {
       fileInputRef.current?.click();
     } else if (option === "google") {
       setSelectedFile(null);
-      setFeedbackType("info");
-      setFeedback("A importação através do Google será disponibilizada futuramente.");
+      showFeedback(
+        "A importação através do Google será disponibilizada futuramente.",
+        "info"
+      );
     } else if (option === "phone") {
       setSelectedFile(null);
-      setFeedbackType("info");
-      setFeedback(
-        "O acesso directo aos contactos depende das permissões do navegador."
+      showFeedback(
+        "O acesso directo aos contactos depende das permissões do navegador.",
+        "info"
       );
     }
   }
@@ -114,8 +276,7 @@ export default function ContactsPanel() {
 
     if (!validExtensions.includes(extension)) {
       setSelectedFile(null);
-      setFeedbackType("error");
-      setFeedback("Seleccione um ficheiro .vcf ou .csv.");
+      showFeedback("Seleccione um ficheiro .vcf ou .csv.", "error");
       event.target.value = "";
       return;
     }
@@ -130,6 +291,143 @@ export default function ContactsPanel() {
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
+  }
+
+  function handleImportContacts() {
+    if (!selectedFile) return;
+
+    const importedContacts = [
+      {
+        id: Date.now(),
+        name: "Contacto importado 1",
+        phone: "+244 900 000 001",
+        initials: "CI",
+        online: false,
+      },
+      {
+        id: Date.now() + 1,
+        name: "Contacto importado 2",
+        phone: "+244 900 000 002",
+        initials: "CI",
+        online: false,
+      },
+    ];
+
+    setContacts((current) => [...importedContacts, ...current]);
+
+    setSelectedFile(null);
+
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+
+    setActiveTab("contacts");
+
+    showFeedback(
+      "Importação demonstrativa concluída. Foram adicionados 2 contactos."
+    );
+  }
+
+  function handleRefresh() {
+    showFeedback("A lista de contactos está actualizada nesta demonstração.", "info");
+  }
+
+  const currentItems = {
+    contacts,
+    received: receivedRequests,
+    sent: sentRequests,
+    blocked: blockedContacts,
+  }[activeTab];
+
+  const filteredItems = currentItems.filter((contact) => {
+    const search = searchTerm.toLowerCase();
+
+    return (
+      contact.name.toLowerCase().includes(search) ||
+      contact.phone.toLowerCase().includes(search)
+    );
+  });
+
+  const emptyMessages = {
+    contacts: {
+      title: "Ainda não existem contactos nesta lista.",
+      description: "Os contactos adicionados aparecerão aqui.",
+      icon: "fas fa-address-book",
+    },
+    received: {
+      title: "Não existem pedidos recebidos.",
+      description: "Os pedidos de contacto que receber aparecerão aqui.",
+      icon: "fas fa-inbox",
+    },
+    sent: {
+      title: "Não existem pedidos enviados.",
+      description: "Os convites que enviar aparecerão aqui.",
+      icon: "fas fa-paper-plane",
+    },
+    blocked: {
+      title: "Não existem contactos bloqueados.",
+      description: "Os contactos que bloquear aparecerão aqui.",
+      icon: "fas fa-user-slash",
+    },
+  };
+
+  function renderContactActions(contact) {
+    if (activeTab === "contacts") {
+      return (
+        <button
+          type="button"
+          onClick={() => handleBlockContact(contact)}
+          title="Bloquear contacto"
+          aria-label={`Bloquear ${contact.name}`}
+          className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-gray-400 transition hover:bg-red-50 hover:text-red-600"
+        >
+          <i className="fas fa-user-slash" />
+        </button>
+      );
+    }
+
+    if (activeTab === "received") {
+      return (
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            onClick={() => handleAcceptRequest(contact)}
+          >
+            Aceitar
+          </Button>
+
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => handleRejectRequest(contact.id)}
+          >
+            Recusar
+          </Button>
+        </div>
+      );
+    }
+
+    if (activeTab === "sent") {
+      return (
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => handleCancelRequest(contact.id)}
+        >
+          Cancelar pedido
+        </Button>
+      );
+    }
+
+    return (
+      <Button
+        type="button"
+        variant="outline"
+        onClick={() => handleUnblockContact(contact)}
+      >
+        Desbloquear
+      </Button>
+    );
   }
 
   return (
@@ -149,10 +447,7 @@ export default function ContactsPanel() {
         <Button
           type="button"
           variant="outline"
-          onClick={() => {
-            setFeedbackType("info");
-            setFeedback("A lista de contactos está actualizada nesta demonstração.");
-          }}
+          onClick={handleRefresh}
         >
           <i className="fas fa-sync-alt mr-2" />
           Actualizar contactos
@@ -183,7 +478,7 @@ export default function ContactsPanel() {
                 onChange={(event) => setPhone(event.target.value)}
               />
 
-              <Button type="submit" className="sm:mb-0">
+              <Button type="submit">
                 <i className="fas fa-user-plus mr-2" />
                 Enviar pedido
               </Button>
@@ -192,8 +487,8 @@ export default function ContactsPanel() {
 
           <p className="mt-5 flex items-start gap-2 text-xs leading-6 text-gray-500">
             <i className="fas fa-info-circle mt-1 shrink-0 text-orange-dark" />
-            Se o número puder receber pedidos, o convite ficará disponível na
-            conta dessa pessoa. Não é enviado SMS.
+            Nesta demonstração, os pedidos são simulados localmente. Não é
+            enviado SMS.
           </p>
 
           {feedback && (
@@ -237,43 +532,133 @@ export default function ContactsPanel() {
           {/* Separadores */}
           <div className="overflow-x-auto border-b border-gray-100 px-5 sm:px-8">
             <div className="flex min-w-max gap-7">
-              {contactTabs.map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`relative cursor-pointer whitespace-nowrap py-5 text-sm font-medium transition-colors ${
-                    activeTab === tab.id
-                      ? "text-orange-dark"
-                      : "text-gray-500 hover:text-text"
-                  }`}
-                >
-                  {tab.label}
+              {contactTabs.map((tab) => {
+                const count = {
+                  contacts: contacts.length,
+                  received: receivedRequests.length,
+                  sent: sentRequests.length,
+                  blocked: blockedContacts.length,
+                }[tab.id];
 
-                  {activeTab === tab.id && (
-                    <span className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-orange-primary" />
-                  )}
-                </button>
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => {
+                      setActiveTab(tab.id);
+                      setSearchTerm("");
+                    }}
+                    className={`relative flex cursor-pointer items-center gap-2 whitespace-nowrap py-5 text-sm font-medium transition-colors ${
+                      activeTab === tab.id
+                        ? "text-orange-dark"
+                        : "text-gray-500 hover:text-text"
+                    }`}
+                  >
+                    {tab.label}
+
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-xs ${
+                        activeTab === tab.id
+                          ? "bg-orange-primary/10 text-orange-dark"
+                          : "bg-gray-100 text-gray-500"
+                      }`}
+                    >
+                      {count}
+                    </span>
+
+                    {activeTab === tab.id && (
+                      <span className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-orange-primary" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Pesquisa */}
+          {currentItems.length > 0 && (
+            <div className="border-b border-gray-100 px-5 py-4 sm:px-8">
+              <div className="relative">
+                <i className="fas fa-search absolute top-1/2 left-4 -translate-y-1/2 text-sm text-gray-400" />
+
+                <input
+                  type="search"
+                  value={searchTerm}
+                  onChange={(event) => setSearchTerm(event.target.value)}
+                  placeholder="Pesquisar contacto..."
+                  className="h-11 w-full rounded-xl border border-gray-200 bg-white pr-4 pl-11 text-sm text-text outline-none transition focus:border-orange-primary"
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Lista dinâmica */}
+          {filteredItems.length > 0 ? (
+            <div className="divide-y divide-gray-100">
+              {filteredItems.map((contact) => (
+                <div
+                  key={contact.id}
+                  className="flex flex-col gap-4 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-8"
+                >
+                  <div className="flex min-w-0 items-center gap-4">
+                    <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-orange-primary/10 text-sm font-semibold text-orange-dark">
+                      {contact.initials}
+
+                      {activeTab === "contacts" && contact.online && (
+                        <span className="absolute right-0 bottom-0 h-3 w-3 rounded-full border-2 border-white bg-green-500" />
+                      )}
+                    </div>
+
+                    <div className="min-w-0">
+                      <h3 className="truncate text-sm font-semibold text-text">
+                        {contact.name}
+                      </h3>
+
+                      <p className="mt-1 text-sm text-gray-500">
+                        {contact.phone}
+                      </p>
+
+                      <p className="mt-1 text-xs text-gray-400">
+                        {activeTab === "contacts"
+                          ? contact.online
+                            ? "Disponível"
+                            : "Contacto"
+                          : contact.mutual || contact.date || "Contacto"}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex shrink-0 items-center justify-end">
+                    {renderContactActions(contact)}
+                  </div>
+                </div>
               ))}
             </div>
-          </div>
+          ) : (
+            <div className="flex min-h-64 flex-col items-center justify-center px-6 py-12 text-center">
+              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-background">
+                <i
+                  className={`${
+                    searchTerm
+                      ? "fas fa-search"
+                      : emptyMessages[activeTab].icon
+                  } text-2xl text-orange-primary`}
+                />
+              </div>
 
-          {/* Estado vazio */}
-          <div className="flex min-h-72 flex-col items-center justify-center px-6 py-12 text-center">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-background">
-              <i
-                className={`${currentEmptyMessage.icon} text-2xl text-orange-primary`}
-              />
+              <h3 className="mt-6 text-sm font-semibold text-text">
+                {searchTerm
+                  ? "Nenhum contacto encontrado."
+                  : emptyMessages[activeTab].title}
+              </h3>
+
+              <p className="mt-3 max-w-md text-sm leading-6 text-gray-500">
+                {searchTerm
+                  ? "Experimente pesquisar por outro nome ou número."
+                  : emptyMessages[activeTab].description}
+              </p>
             </div>
-
-            <h3 className="mt-6 text-sm font-semibold text-text">
-              {currentEmptyMessage.title}
-            </h3>
-
-            <p className="mt-3 max-w-md text-sm leading-6 text-gray-500">
-              {currentEmptyMessage.description}
-            </p>
-          </div>
+          )}
         </section>
 
         {/* Importar contactos */}
@@ -359,7 +744,15 @@ export default function ContactsPanel() {
                 </div>
               </div>
 
-              <div className="flex shrink-0 items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3">
+                <Button
+                  type="button"
+                  onClick={handleImportContacts}
+                >
+                  <i className="fas fa-file-import mr-2" />
+                  Importar contactos
+                </Button>
+
                 <Button
                   type="button"
                   variant="outline"
@@ -380,7 +773,6 @@ export default function ContactsPanel() {
             </div>
           )}
 
-          {/* Estado vazio da importação */}
           {!selectedFile && (
             <div className="mt-8 flex flex-col items-center rounded-xl border border-dashed border-gray-200 bg-background/40 px-5 py-10 text-center">
               <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-gray-400">
@@ -492,7 +884,7 @@ export default function ContactsPanel() {
           </p>
 
           <p className="text-xs leading-5 text-gray-400">
-            Dados guardados neste servidor local · Horas apresentadas em Angola.
+            Dados demonstrativos · Horas apresentadas em Angola.
           </p>
         </div>
       </div>
