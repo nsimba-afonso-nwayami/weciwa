@@ -70,7 +70,7 @@ export default function Sidebar({
 
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-gray-100 bg-white shadow-xl transition-all duration-300 ease-in-out ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-gray-200 bg-white shadow-xl transition-[width,transform,background-color,border-color] duration-300 ease-in-out dark:border-gray-700 dark:bg-white ${
           isOpen ? "translate-x-0" : "-translate-x-full"
         } ${
           isCollapsed ? "lg:w-20" : "lg:w-72"
@@ -78,7 +78,7 @@ export default function Sidebar({
       >
         {/* Logótipo */}
         <div
-          className={`flex h-20 shrink-0 items-center border-b border-gray-100 ${
+          className={`flex h-20 shrink-0 items-center border-b border-gray-200 dark:border-gray-700 ${
             isCollapsed
               ? "justify-between px-5 lg:justify-center lg:px-0"
               : "justify-between px-6"
@@ -144,10 +144,10 @@ export default function Sidebar({
               onClick={onClose}
               title={isCollapsed ? item.label : undefined}
               className={({ isActive }) =>
-                `group flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition-colors ${
+                `group flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition-colors duration-300 ${
                   isActive
-                    ? "bg-orange-primary/10 text-orange-dark"
-                    : "text-gray-600 hover:bg-background hover:text-orange-dark"
+                    ? "bg-orange-primary/10 text-orange-dark dark:bg-orange-primary/15 dark:text-orange-primary"
+                    : "text-gray-600 hover:bg-background hover:text-orange-dark dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-orange-primary"
                 } ${
                   isCollapsed
                     ? "lg:justify-center lg:px-0"
@@ -158,10 +158,10 @@ export default function Sidebar({
               {({ isActive }) => (
                 <>
                   <i
-                    className={`${item.icon} w-5 shrink-0 text-center text-base ${
+                    className={`${item.icon} w-5 shrink-0 text-center text-base transition-colors duration-300 ${
                       isActive
                         ? "text-orange-primary"
-                        : "text-gray-400 group-hover:text-orange-primary"
+                        : "text-gray-400 group-hover:text-orange-primary dark:text-gray-500"
                     }`}
                   />
 
@@ -180,7 +180,7 @@ export default function Sidebar({
 
         {/* Identificação da plataforma */}
         <div
-          className={`shrink-0 border-t border-gray-100 py-4 ${
+          className={`shrink-0 border-t border-gray-200 py-4 dark:border-gray-700 ${
             isCollapsed ? "px-3" : "px-6"
           }`}
         >
@@ -190,7 +190,7 @@ export default function Sidebar({
             }`}
             title="WECIWA — Comunicação sem fronteiras"
           >
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-orange-primary/10 text-orange-dark">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-orange-primary/10 text-orange-dark dark:bg-orange-primary/15 dark:text-orange-primary">
               <i className="fas fa-globe" />
             </div>
 

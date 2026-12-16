@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import Modal from "../ui/Modal";
@@ -12,6 +12,22 @@ export default function Header({
 
   const [showNotifications, setShowNotifications] = useState(false);
   const [selectedNotification, setSelectedNotification] = useState(null);
+
+  // Preferência do tema
+  const [themePreference, setThemePreference] = useState(
+    () => localStorage.getItem("weciwa-theme") || "auto"
+  );
+
+  const [isDarkMode, setIsDarkMode] = useState(() => {
+    const savedTheme = localStorage.getItem("weciwa-theme");
+
+    if (savedTheme === "dark") return true;
+    if (savedTheme === "light") return false;
+
+    const currentHour = new Date().getHours();
+
+    return currentHour >= 18 || currentHour < 6;
+  });
 
   const [notifications, setNotifications] = useState([
     {
@@ -49,9 +65,56 @@ export default function Header({
     },
   ]);
 
+  // Aplica o tema à aplicação inteira
+  useEffect(() => {
+    const applyTheme = () => {
+      let darkMode;
+
+      if (themePreference === "auto") {
+        const currentHour = new Date().getHours();
+        darkMode = currentHour >= 18 || currentHour < 6;
+      } else {
+        darkMode = themePreference === "dark";
+      }
+
+      setIsDarkMode(darkMode);
+
+      document.documentElement.classList.toggle("dark", darkMode);
+      document.documentElement.dataset.theme = darkMode
+        ? "dark"
+        : "light";
+    };
+
+    applyTheme();
+
+    const interval = setInterval(() => {
+      if (themePreference === "auto") {
+        applyTheme();
+      }
+    }, 60000);
+
+    return () => clearInterval(interval);
+  }, [themePreference]);
+
   const unreadCount = notifications.filter(
     (notification) => notification.unread
   ).length;
+
+  // Alternar tema
+  function handleToggleTheme() {
+    let nextPreference;
+
+    if (themePreference === "auto") {
+      nextPreference = isDarkMode ? "light" : "dark";
+    } else if (themePreference === "light") {
+      nextPreference = "dark";
+    } else {
+      nextPreference = "auto";
+    }
+
+    setThemePreference(nextPreference);
+    localStorage.setItem("weciwa-theme", nextPreference);
+  }
 
   const handleLogout = () => {
     // Implementar encerramento de sessão na integração com o backend.
@@ -81,7 +144,7 @@ export default function Header({
   return (
     <>
       <header
-        className={`fixed left-0 right-0 top-0 z-30 flex h-20 items-center justify-between border-b border-gray-100 bg-white px-4 transition-[left] duration-300 sm:px-8 ${
+        className={`fixed left-0 right-0 top-0 z-30 flex h-20 items-center justify-between border-b border-gray-100 bg-white px-4 transition-[left,background-color,border-color] duration-300 dark:border-gray-700 dark:bg-white sm:px-8 ${
           isSidebarCollapsed ? "lg:left-20" : "lg:left-72"
         }`}
       >
@@ -140,7 +203,7 @@ export default function Header({
         </div>
 
         {/* Ações do cabeçalho */}
-        <div className="flex shrink-0 items-center gap-2 sm:gap-4">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-4">
           {/* Mensagens */}
           <button
             type="button"
@@ -167,6 +230,29 @@ export default function Header({
                 {unreadCount}
               </span>
             )}
+          </button>
+
+          {/* Tema claro / escuro */}
+          <button
+            type="button"
+            onClick={handleToggleTheme}
+            aria-label={
+              isDarkMode
+                ? "Activar modo claro"
+                : "Activar modo escuro"
+            }
+            title={
+              themePreference === "auto"
+                ? `Tema automático · ${isDarkMode ? "Escuro" : "Claro"}`
+                : `Tema ${isDarkMode ? "escuro" : "claro"} · Clique para alterar`
+            }
+            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-background hover:text-orange-dark"
+          >
+            <i
+              className={`fas ${
+                isDarkMode ? "fa-sun" : "fa-moon"
+              } text-lg transition-transform duration-300`}
+            />
           </button>
 
           <div className="hidden h-9 w-px bg-gray-200 sm:block" />
@@ -229,7 +315,7 @@ export default function Header({
                 key={notification.id}
                 type="button"
                 onClick={() => handleOpenNotification(notification)}
-                className={`flex w-full cursor-pointer gap-3 rounded-lg border border-gray-200 p-4 text-left transition-colors hover:border-orange-primary/50 hover:bg-background ${
+                className={`flex w-full cursor-pointer gap-3 rounded-lg border border-gray-200 p-4 text-left transition-colors hover:border-orange-primary/50 hover:bg-background dark:border-gray-700 ${
                   notification.unread
                     ? "bg-orange-primary/5"
                     : "bg-white"
@@ -305,7 +391,7 @@ export default function Header({
             </button>
 
             {/* Cabeçalho da notificação */}
-            <div className="flex items-start gap-4 border-b border-gray-100 pb-5">
+            <div className="flex items-start gap-4 border-b border-gray-100 pb-5 dark:border-gray-700">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-orange-primary/10 text-orange-dark">
                 <i className={`${selectedNotification.icon} text-xl`} />
               </div>
@@ -327,13 +413,13 @@ export default function Header({
                 Mensagem
               </h4>
 
-              <p className="text-sm leading-7 text-gray-600">
+              <p className="text-sm leading-7 text-gray-600 dark:text-gray-300">
                 {selectedNotification.content}
               </p>
             </div>
 
             {/* Estado */}
-            <div className="flex items-center gap-2 border-t border-gray-100 pt-4">
+            <div className="flex items-center gap-2 border-t border-gray-100 pt-4 dark:border-gray-700">
               <i className="fas fa-check-circle text-sm text-orange-primary" />
 
               <span className="text-xs text-gray-500">

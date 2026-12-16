@@ -52,12 +52,12 @@ export default function Modal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
-        className={`relative z-10 flex flex-col overflow-hidden bg-white shadow-2xl animate-[modalEnter_0.3s_ease-out] ${
+        className={`relative z-10 flex flex-col overflow-hidden border border-gray-100 bg-white text-text shadow-2xl animate-[modalEnter_0.3s_ease-out] dark:border-gray-700 ${
           sizeClasses[size] || sizeClasses.md
         }`}
       >
         {/* Cabeçalho */}
-        <div className="flex shrink-0 items-center justify-between border-b border-gray-100 px-5 py-4 sm:px-6">
+        <div className="flex shrink-0 items-center justify-between border-b border-gray-200 px-5 py-4 dark:border-gray-700 sm:px-6">
           <h2
             id="modal-title"
             className="text-base font-semibold tracking-tight text-text sm:text-lg"
@@ -69,7 +69,7 @@ export default function Modal({
             type="button"
             onClick={onClose}
             aria-label="Fechar modal"
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-background hover:text-orange-dark"
+            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-background hover:text-orange-dark dark:hover:text-orange-primary"
           >
             <i className="fas fa-times text-lg" />
           </button>

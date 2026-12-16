@@ -2,6 +2,8 @@
 
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   /* Cores principais */
   --color-orange-primary: #F28B50;
@@ -13,11 +15,158 @@
   --color-text: #343434;
 }
 
-body {
-  font-family: "Poppins", sans-serif;
+/* Tema claro */
+:root {
+  color-scheme: light;
+
+  --color-background: #FFF7F2;
+  --color-white: #FFFFFF;
+  --color-text: #343434;
+
+  --surface-card: #FFFFFF;
+  --surface-muted: #F9FAFB;
+  --border-color: #F3F4F6;
+  --border-strong: #E5E7EB;
+  --text-muted: #6B7280;
+  --text-subtle: #9CA3AF;
 }
 
+/* Tema escuro */
+.dark {
+  color-scheme: dark;
+
+  --color-background: #171717;
+  --color-white: #242424;
+  --color-text: #F5F5F5;
+
+  --surface-card: #242424;
+  --surface-muted: #2D2D2D;
+  --border-color: #383838;
+  --border-strong: #454545;
+  --text-muted: #B0B0B0;
+  --text-subtle: #929292;
+}
+
+/* Configuração geral */
+html {
+  background-color: var(--color-white);
+  transition: background-color 0.3s ease;
+}
+
+body {
+  min-height: 100vh;
+  font-family: "Poppins", sans-serif;
+  background-color: var(--color-white);
+  color: var(--color-text);
+
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+
+/* Transição suave das superfícies e elementos */
+header,
+aside,
+main,
+section,
+article,
+nav,
+footer,
+[role="dialog"],
+input,
+select,
+textarea {
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+/* Selecção de texto */
 *::selection {
   background-color: var(--color-orange-primary);
-  color: var(--color-white);
+  color: #FFFFFF;
+}
+
+/* Campos nativos */
+input,
+select,
+textarea {
+  color-scheme: light;
+}
+
+.dark input,
+.dark select,
+.dark textarea {
+  color-scheme: dark;
+}
+
+/* Adaptação global das bordas cinzentas */
+.dark .border-gray-100 {
+  border-color: #383838;
+}
+
+.dark .border-gray-200 {
+  border-color: #454545;
+}
+
+.dark .border-gray-300 {
+  border-color: #555555;
+}
+
+/* Adaptação dos fundos cinzentos */
+.dark .bg-gray-50 {
+  background-color: #202020;
+}
+
+.dark .bg-gray-100 {
+  background-color: #2D2D2D;
+}
+
+.dark .bg-gray-200 {
+  background-color: #383838;
+}
+
+/* Adaptação dos textos secundários */
+.dark .text-gray-400 {
+  color: #929292;
+}
+
+.dark .text-gray-500 {
+  color: #B0B0B0;
+}
+
+.dark .text-gray-600 {
+  color: #C4C4C4;
+}
+
+.dark .text-gray-700 {
+  color: #D5D5D5;
+}
+
+.dark .text-gray-800 {
+  color: #E5E5E5;
+}
+
+/* Sombras mais discretas no tema escuro */
+.dark .shadow-sm {
+  --tw-shadow-color: rgb(0 0 0 / 15%);
+}
+
+.dark .shadow-md,
+.dark .shadow-lg,
+.dark .shadow-xl,
+.dark .shadow-2xl {
+  --tw-shadow-color: rgb(0 0 0 / 25%);
+}
+
+/* Scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #D1D5DB transparent;
+}
+
+.dark * {
+  scrollbar-color: #555555 transparent;
 }

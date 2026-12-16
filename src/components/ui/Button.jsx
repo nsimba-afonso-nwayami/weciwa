@@ -14,13 +14,13 @@ export default function Button({
       "bg-orange-primary text-white hover:bg-orange-dark",
 
     secondary:
-      "bg-text text-white hover:bg-black",
+      "bg-text text-white hover:bg-black dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600",
 
     outline:
-      "border border-orange-primary text-orange-dark hover:bg-orange-primary hover:text-white",
+      "border border-orange-primary text-orange-dark hover:bg-orange-primary hover:text-white dark:text-orange-primary dark:hover:text-white",
 
     light:
-      "bg-white text-text hover:bg-background",
+      "bg-white text-text hover:bg-background dark:hover:bg-gray-700",
 
     "light-outline":
       "border border-white/60 text-white hover:bg-white hover:text-text",
