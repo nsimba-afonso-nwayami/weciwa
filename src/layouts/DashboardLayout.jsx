@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
 
@@ -47,11 +46,11 @@ export default function DashboardLayout() {
       </button>
 
       <div
-        className={`h-dvh overflow-hidden transition-[padding] duration-300 ${
+        className={`flex h-dvh min-w-0 flex-col overflow-hidden transition-[padding] duration-300 ${
           isSidebarCollapsed ? "lg:pl-20" : "lg:pl-72"
         }`}
       >
-        <main className="h-full overflow-hidden px-5 pb-4 pt-16 sm:px-8 lg:px-10 lg:pt-4">
+        <main className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain px-5 pb-4 pt-16 sm:px-8 lg:px-10 lg:pt-4">
           <Outlet />
         </main>
       </div>
