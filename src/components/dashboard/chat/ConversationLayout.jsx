@@ -1,12 +1,13 @@
+
 export default function ConversationLayout({
   header,
   children,
   composer,
 }) {
   return (
-    <div className="mx-auto flex h-full min-h-0 w-full max-w-7xl flex-col overflow-hidden">
-      {/* Cabeçalho da conversa */}
-      <header className="relative z-10 flex min-w-0 shrink-0 flex-wrap items-center justify-between gap-3 border-b border-gray-200 pb-4 pl-12 dark:border-[#383838] sm:pl-0">
+    <div className="mx-auto flex h-[calc(100%+3rem)] min-h-0 w-full max-w-7xl -mt-12 flex-col overflow-hidden lg:mt-0 lg:h-full">
+      {/* Cabeçalho */}
+      <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-gray-200 pb-3 pl-12 pt-1 sm:gap-4 lg:pl-0 lg:pt-0 lg:pb-4">
         {header}
       </header>
 
@@ -18,7 +19,7 @@ export default function ConversationLayout({
       </main>
 
       {/* Compositor */}
-      <footer className="relative z-10 shrink-0 bg-transparent pt-2">
+      <footer className="z-10 shrink-0 bg-transparent pt-2">
         {composer}
       </footer>
     </div>
