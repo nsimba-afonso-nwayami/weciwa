@@ -262,29 +262,29 @@ export default function MessagesPanel() {
 
   return (
     <div className="h-full min-h-0 w-full overflow-hidden">
-      <section className="flex h-full min-h-0 w-full overflow-hidden bg-white dark:bg-gray-950">
+      <section className="flex h-full min-h-0 w-full overflow-hidden bg-[var(--color-white)]">
 
         {/* Lista de conversas */}
         <div
-          className={`min-h-0 w-full shrink-0 flex-col overflow-hidden border-r border-gray-100 bg-white dark:border-gray-800 dark:bg-gray-950 md:flex md:w-80 lg:w-[22rem] xl:w-[24rem] ${
+          className={`min-h-0 w-full shrink-0 flex-col overflow-hidden border-r border-[var(--border-color)] bg-[var(--color-white)] md:flex md:w-80 lg:w-[22rem] xl:w-[24rem] ${
             selectedConversation ? "hidden" : "flex"
           }`}
         >
           {/* Cabeçalho */}
-          <div className="shrink-0 border-b border-gray-100 px-5 py-6 dark:border-gray-800 sm:px-6">
+          <div className="shrink-0 border-b border-[var(--border-color)] px-5 py-6 sm:px-6">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <h1 className="text-xl font-semibold tracking-tight text-text dark:text-gray-100">
+                <h1 className="text-xl font-semibold tracking-tight text-[var(--color-text)]">
                   Mensagens
                 </h1>
 
-                <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                <p className="mt-1 text-sm text-[var(--text-muted)]">
                   As suas conversas e contactos.
                 </p>
               </div>
 
               {totalUnread > 0 && (
-                <span className="flex h-7 min-w-7 items-center justify-center rounded-full bg-orange-primary px-2 text-xs font-semibold text-white dark:text-white">
+                <span className="flex h-7 min-w-7 items-center justify-center rounded-full bg-orange-primary px-2 text-xs font-semibold text-white">
                   {totalUnread}
                 </span>
               )}
@@ -292,7 +292,7 @@ export default function MessagesPanel() {
           </div>
 
           {/* Separadores */}
-          <div className="shrink-0 overflow-x-auto border-b border-gray-100 px-5 dark:border-gray-800 sm:px-6">
+          <div className="shrink-0 overflow-x-auto border-b border-[var(--border-color)] px-5 sm:px-6">
             <div className="flex min-w-max gap-6">
               {tabs.map((tab) => (
                 <button
@@ -302,7 +302,7 @@ export default function MessagesPanel() {
                   className={`relative cursor-pointer whitespace-nowrap py-4 text-sm font-medium transition-colors ${
                     activeTab === tab.id
                       ? "text-orange-dark dark:text-orange-primary"
-                      : "text-gray-500 hover:text-text dark:text-gray-400 dark:hover:text-white"
+                      : "text-[var(--text-muted)] hover:text-[var(--color-text)]"
                   }`}
                 >
                   {tab.label}
@@ -323,10 +323,10 @@ export default function MessagesPanel() {
                   key={conversation.id}
                   type="button"
                   onClick={() => handleOpenConversation(conversation)}
-                  className={`flex w-full cursor-pointer items-center gap-3 border-b border-gray-100 px-5 py-4 text-left transition-colors dark:border-gray-800 sm:px-6 ${
+                  className={`flex w-full cursor-pointer items-center gap-3 border-b border-[var(--border-color)] px-5 py-4 text-left transition-colors sm:px-6 ${
                     selectedConversation?.id === conversation.id
-                      ? "bg-background dark:bg-gray-900"
-                      : "bg-white hover:bg-background dark:bg-gray-950 dark:hover:bg-gray-900/70"
+                      ? "bg-[var(--surface-muted)]"
+                      : "bg-[var(--color-white)] hover:bg-[var(--surface-muted)]"
                   }`}
                 >
                   <div className="relative shrink-0">
@@ -339,28 +339,28 @@ export default function MessagesPanel() {
                     </div>
 
                     {conversation.online && (
-                      <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white bg-green-500 dark:border-gray-950" />
+                      <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-[var(--color-white)] bg-green-500" />
                     )}
                   </div>
 
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className="truncate text-sm font-semibold text-text dark:text-gray-100">
+                      <h3 className="truncate text-sm font-semibold text-[var(--color-text)]">
                         {conversation.name}
                       </h3>
 
-                      <span className="shrink-0 text-[11px] text-gray-400 dark:text-gray-500">
+                      <span className="shrink-0 text-[11px] text-[var(--text-subtle)]">
                         {conversation.time}
                       </span>
                     </div>
 
                     <div className="mt-1 flex items-center justify-between gap-2">
-                      <p className="truncate text-xs text-gray-500 dark:text-gray-400">
+                      <p className="truncate text-xs text-[var(--text-muted)]">
                         {conversation.preview}
                       </p>
 
                       {conversation.unread > 0 && (
-                        <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-orange-primary px-1 text-[10px] font-semibold text-white dark:text-white">
+                        <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-orange-primary px-1 text-[10px] font-semibold text-white">
                           {conversation.unread}
                         </span>
                       )}
@@ -370,13 +370,13 @@ export default function MessagesPanel() {
               ))
             ) : (
               <div className="px-6 py-16 text-center">
-                <i className="fas fa-comments text-2xl text-gray-300 dark:text-gray-600" />
+                <i className="fas fa-comments text-2xl text-[var(--text-subtle)]" />
 
-                <p className="mt-3 text-sm font-medium text-text dark:text-gray-200">
+                <p className="mt-3 text-sm font-medium text-[var(--color-text)]">
                   Nenhuma conversa encontrada.
                 </p>
 
-                <p className="mt-1 text-xs text-gray-400 dark:text-gray-500">
+                <p className="mt-1 text-xs text-[var(--text-muted)]">
                   As conversas desta categoria aparecerão aqui.
                 </p>
               </div>
@@ -386,19 +386,19 @@ export default function MessagesPanel() {
 
         {/* Área da conversa */}
         <div
-          className={`min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-white dark:bg-gray-950 ${
+          className={`min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-[var(--color-white)] ${
             selectedConversation ? "flex" : "hidden md:flex"
           }`}
         >
           {selectedConversation ? (
             <>
               {/* Cabeçalho da conversa */}
-              <div className="flex h-[77px] shrink-0 items-center gap-3 border-b border-gray-100 px-4 dark:border-gray-800 sm:px-6">
+              <div className="flex h-[77px] shrink-0 items-center gap-3 border-b border-[var(--border-color)] px-4 sm:px-6">
                 <button
                   type="button"
                   onClick={handleBackToConversations}
                   aria-label="Voltar às conversas"
-                  className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-background hover:text-orange-dark dark:text-gray-400 dark:hover:bg-gray-900 dark:hover:text-orange-primary md:hidden"
+                  className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-muted)] hover:text-orange-dark dark:hover:text-orange-primary md:hidden"
                 >
                   <i className="fas fa-arrow-left" />
                 </button>
@@ -413,16 +413,16 @@ export default function MessagesPanel() {
                   </div>
 
                   {selectedConversation.online && (
-                    <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white bg-green-500 dark:border-gray-950" />
+                    <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-[var(--color-white)] bg-green-500" />
                   )}
                 </div>
 
                 <div className="min-w-0">
-                  <h2 className="truncate text-sm font-semibold text-text dark:text-gray-100">
+                  <h2 className="truncate text-sm font-semibold text-[var(--color-text)]">
                     {selectedConversation.name}
                   </h2>
 
-                  <p className="mt-0.5 text-xs text-gray-400 dark:text-gray-500">
+                  <p className="mt-0.5 text-xs text-[var(--text-subtle)]">
                     {selectedConversation.type === "group"
                       ? `${selectedConversation.members} participantes`
                       : selectedConversation.online
@@ -433,9 +433,9 @@ export default function MessagesPanel() {
               </div>
 
               {/* Histórico de mensagens */}
-              <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain bg-background/50 px-4 py-6 dark:bg-gray-900/40 sm:px-6">
+              <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain bg-[var(--surface-muted)] px-4 py-6 sm:px-6">
                 <div className="mb-6 text-center">
-                  <span className="rounded-full bg-white px-3 py-1.5 text-[10px] font-medium text-gray-400 dark:bg-gray-800 dark:text-gray-400">
+                  <span className="rounded-full bg-[var(--surface-card)] px-3 py-1.5 text-[10px] font-medium text-[var(--text-subtle)]">
                     Início da conversa
                   </span>
                 </div>
@@ -459,16 +459,16 @@ export default function MessagesPanel() {
               </div>
             </>
           ) : (
-            <div className="flex min-h-0 flex-1 flex-col items-center justify-center px-6 py-16 text-center">
-              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-background dark:bg-gray-900">
+            <div className="flex min-h-0 flex-1 flex-col items-center justify-center bg-[var(--color-white)] px-6 py-16 text-center">
+              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[var(--surface-muted)]">
                 <i className="fas fa-comments text-2xl text-orange-primary" />
               </div>
 
-              <h2 className="mt-6 text-sm font-semibold text-text dark:text-gray-100">
+              <h2 className="mt-6 text-sm font-semibold text-[var(--color-text)]">
                 As suas conversas começam aqui.
               </h2>
 
-              <p className="mt-2 max-w-xs text-sm leading-6 text-gray-500 dark:text-gray-400">
+              <p className="mt-2 max-w-xs text-sm leading-6 text-[var(--text-muted)]">
                 Seleccione uma conversa para consultar as mensagens e
                 comunicar com os seus contactos.
               </p>
@@ -476,7 +476,7 @@ export default function MessagesPanel() {
           )}
 
           {/* Compositor de mensagens */}
-          <div className="shrink-0 border-t border-gray-100 bg-white dark:border-gray-800 dark:bg-gray-950">
+          <div className="shrink-0 border-t border-[var(--border-color)] bg-[var(--color-white)]">
             <div className={selectedConversation ? "block" : "hidden"}>
               <MessageComposer
                 active={!!selectedConversation}
