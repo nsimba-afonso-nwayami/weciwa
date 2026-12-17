@@ -14,7 +14,6 @@ export default function DashboardLayout() {
     return localStorage.getItem(SIDEBAR_STORAGE_KEY) === "true";
   });
 
-  // Guardar estado do sidebar
   useEffect(() => {
     localStorage.setItem(
       SIDEBAR_STORAGE_KEY,
@@ -22,14 +21,12 @@ export default function DashboardLayout() {
     );
   }, [isSidebarCollapsed]);
 
-  // Adaptar a altura da aplicação ao teclado virtual
+  // Sincronizar a altura com a área visível do navegador.
   useEffect(() => {
-    const visualViewport = window.visualViewport;
+    const viewport = window.visualViewport;
 
-    const updateViewportHeight = () => {
-      const height = visualViewport
-        ? visualViewport.height
-        : window.innerHeight;
+    const updateHeight = () => {
+      const height = viewport?.height || window.innerHeight;
 
       document.documentElement.style.setProperty(
         "--weciwa-viewport-height",
@@ -37,16 +34,14 @@ export default function DashboardLayout() {
       );
     };
 
-    updateViewportHeight();
+    updateHeight();
 
-    window.addEventListener("resize", updateViewportHeight);
-    visualViewport?.addEventListener("resize", updateViewportHeight);
-    visualViewport?.addEventListener("scroll", updateViewportHeight);
+    window.addEventListener("resize", updateHeight);
+    viewport?.addEventListener("resize", updateHeight);
 
     return () => {
-      window.removeEventListener("resize", updateViewportHeight);
-      visualViewport?.removeEventListener("resize", updateViewportHeight);
-      visualViewport?.removeEventListener("scroll", updateViewportHeight);
+      window.removeEventListener("resize", updateHeight);
+      viewport?.removeEventListener("resize", updateHeight);
 
       document.documentElement.style.removeProperty(
         "--weciwa-viewport-height"
@@ -72,7 +67,7 @@ export default function DashboardLayout() {
         onToggleCollapse={handleToggleSidebar}
       />
 
-      {/* Botão de abrir o menu em dispositivos móveis */}
+      {/* Botão do menu mobile */}
       <button
         type="button"
         onClick={() => setIsSidebarOpen(true)}
