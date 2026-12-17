@@ -338,7 +338,7 @@ export default function Sidebar({
               <i className="fas fa-bell text-base" />
 
               {unreadCount > 0 && (
-                <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-semibold text-white">
+                <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-semibold !text-white">
                   {unreadCount}
                 </span>
               )}
