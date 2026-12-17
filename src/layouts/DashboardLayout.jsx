@@ -14,6 +14,7 @@ export default function DashboardLayout() {
     return localStorage.getItem(SIDEBAR_STORAGE_KEY) === "true";
   });
 
+  // Guardar estado do sidebar
   useEffect(() => {
     localStorage.setItem(
       SIDEBAR_STORAGE_KEY,
@@ -21,12 +22,49 @@ export default function DashboardLayout() {
     );
   }, [isSidebarCollapsed]);
 
+  // Adaptar a altura da aplicação ao teclado virtual
+  useEffect(() => {
+    const visualViewport = window.visualViewport;
+
+    const updateViewportHeight = () => {
+      const height = visualViewport
+        ? visualViewport.height
+        : window.innerHeight;
+
+      document.documentElement.style.setProperty(
+        "--weciwa-viewport-height",
+        `${height}px`
+      );
+    };
+
+    updateViewportHeight();
+
+    window.addEventListener("resize", updateViewportHeight);
+    visualViewport?.addEventListener("resize", updateViewportHeight);
+    visualViewport?.addEventListener("scroll", updateViewportHeight);
+
+    return () => {
+      window.removeEventListener("resize", updateViewportHeight);
+      visualViewport?.removeEventListener("resize", updateViewportHeight);
+      visualViewport?.removeEventListener("scroll", updateViewportHeight);
+
+      document.documentElement.style.removeProperty(
+        "--weciwa-viewport-height"
+      );
+    };
+  }, []);
+
   const handleToggleSidebar = () => {
     setIsSidebarCollapsed((previous) => !previous);
   };
 
   return (
-    <div className="relative h-dvh overflow-hidden bg-background">
+    <div
+      className="relative overflow-hidden bg-background"
+      style={{
+        height: "var(--weciwa-viewport-height, 100dvh)",
+      }}
+    >
       <Sidebar
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
@@ -46,9 +84,12 @@ export default function DashboardLayout() {
       </button>
 
       <div
-        className={`flex h-dvh min-w-0 flex-col overflow-hidden transition-[padding] duration-300 ${
+        className={`flex min-w-0 flex-col overflow-hidden transition-[padding] duration-300 ${
           isSidebarCollapsed ? "lg:pl-20" : "lg:pl-72"
         }`}
+        style={{
+          height: "var(--weciwa-viewport-height, 100dvh)",
+        }}
       >
         <main className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain px-5 pb-4 pt-16 sm:px-8 lg:px-10 lg:pt-4">
           <Outlet />

@@ -5,8 +5,8 @@ export default function ConversationLayout({
 }) {
   return (
     <div className="mx-auto flex h-full min-h-0 w-full max-w-7xl flex-col overflow-hidden">
-      {/* Cabeçalho */}
-      <header className="flex shrink-0 items-center justify-between gap-4 border-b border-gray-200 pb-4">
+      {/* Cabeçalho da conversa */}
+      <header className="relative z-10 flex min-w-0 shrink-0 flex-wrap items-center justify-between gap-3 border-b border-gray-200 pb-4 dark:border-[#383838]">
         {header}
       </header>
 
@@ -17,8 +17,8 @@ export default function ConversationLayout({
         </div>
       </main>
 
-      {/* Compositor flutuante */}
-      <footer className="z-10 shrink-0 bg-transparent pt-2">
+      {/* Compositor de mensagens */}
+      <footer className="relative z-10 shrink-0 bg-transparent pt-2">
         {composer}
       </footer>
     </div>

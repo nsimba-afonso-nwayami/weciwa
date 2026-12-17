@@ -53,7 +53,8 @@ export default function MessageComposer({
   };
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-3 pb-3 sm:px-5">
+    <div className="mx-auto w-full max-w-4xl px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:px-5">
+      {/* Erro de gravação */}
       {audioError && (
         <div className="mb-3 flex items-start gap-2 rounded-2xl border border-red-100 bg-red-50 px-3 py-2.5">
           <i className="fas fa-circle-exclamation mt-0.5 text-sm text-red-500" />
@@ -73,8 +74,9 @@ export default function MessageComposer({
         </div>
       )}
 
-      <div className="rounded-3xl border border-gray-200 bg-white shadow-[0_4px_20px_rgba(0,0,0,0.07)] transition-all duration-200 focus-within:border-orange-primary/60 focus-within:shadow-[0_4px_24px_rgba(242,139,80,0.12)]">
+      <div className="rounded-3xl border border-gray-200 bg-white shadow-[0_4px_20px_rgba(0,0,0,0.07)] transition-all duration-200 focus-within:border-orange-primary/60 focus-within:shadow-[0_4px_24px_rgba(242,139,80,0.12)] dark:border-[#383838] dark:bg-[#202020]">
         {isRecording ? (
+          /* Gravação de áudio */
           <div className="flex min-w-0 items-center justify-between gap-3 px-4 py-3">
             <div className="flex min-w-0 items-center gap-3">
               <span className="relative flex h-3 w-3 shrink-0">
@@ -116,6 +118,7 @@ export default function MessageComposer({
             </div>
           </div>
         ) : audioDraft ? (
+          /* Pré-visualização de áudio */
           <div className="flex min-w-0 flex-wrap items-center gap-3 px-4 py-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-orange-primary/10 text-orange-dark">
               <i className="fas fa-microphone" />
@@ -153,6 +156,7 @@ export default function MessageComposer({
             </div>
           </div>
         ) : (
+          /* Campo de mensagem */
           <form onSubmit={onSubmit} className="min-w-0">
             <div className="flex min-w-0 items-center gap-2 px-3 py-2">
               <input
@@ -162,7 +166,7 @@ export default function MessageComposer({
                 placeholder={placeholder}
                 aria-label={inputLabel}
                 maxLength={maxLength}
-                className="h-10 min-w-0 flex-1 border-0 bg-transparent px-2 text-sm text-text outline-none placeholder:text-gray-400 focus:ring-0"
+                className="h-11 min-h-11 min-w-0 flex-1 border-0 bg-transparent px-2 text-base text-text outline-none placeholder:text-gray-400 focus:ring-0 sm:text-sm"
               />
 
               {showRecognition && (
