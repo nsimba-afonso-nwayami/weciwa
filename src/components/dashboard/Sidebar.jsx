@@ -71,6 +71,33 @@ export default function Sidebar({
     return currentHour >= 18 || currentHour < 6;
   });
 
+  // Bloquear o scroll da página quando o menu mobile estiver aberto
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const pageMain = document.querySelector("main");
+
+    const previousBodyOverflow = document.body.style.overflow;
+    const previousHtmlOverflow = document.documentElement.style.overflow;
+    const previousMainOverflow = pageMain?.style.overflow;
+
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+
+    if (pageMain) {
+      pageMain.style.overflow = "hidden";
+    }
+
+    return () => {
+      document.body.style.overflow = previousBodyOverflow;
+      document.documentElement.style.overflow = previousHtmlOverflow;
+
+      if (pageMain) {
+        pageMain.style.overflow = previousMainOverflow ?? "";
+      }
+    };
+  }, [isOpen]);
+
   // Aplicar o tema
   useEffect(() => {
     const applyTheme = () => {
@@ -154,7 +181,8 @@ export default function Sidebar({
 
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-gray-200 bg-white dark:border-[#383838] dark:bg-[#171717] transition-[width,translate] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        aria-label="Menu de navegação"
+        className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col overflow-hidden border-r border-[var(--border-color)] bg-[var(--color-white)] transition-[width,translate] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           isOpen ? "translate-x-0" : "-translate-x-full"
         } ${
           isCollapsed ? "lg:w-20" : "lg:w-72"
@@ -162,7 +190,7 @@ export default function Sidebar({
       >
         {/* Logótipo e controlo do Sidebar */}
         <div
-          className={`flex h-16 shrink-0 items-center border-b border-gray-100 dark:border-[#383838] ${
+          className={`flex h-16 shrink-0 items-center border-b border-[var(--border-color)] ${
             isCollapsed
               ? "justify-between px-5 lg:justify-center lg:px-0"
               : "justify-between px-6"
@@ -174,7 +202,7 @@ export default function Sidebar({
             title="WECIWA"
             className="flex items-center"
           >
-            <span className="text-2xl font-bold tracking-tight text-text">
+            <span className="text-2xl font-bold tracking-tight text-[var(--color-text)]">
               <span className="lg:hidden">WECIWA</span>
 
               <span className="hidden lg:inline">
@@ -194,7 +222,7 @@ export default function Sidebar({
                   : "Recolher menu lateral"
               }
               title={isCollapsed ? "Expandir menu" : "Recolher menu"}
-              className="hidden h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-background hover:text-orange-dark dark:text-[#B0B0B0] dark:hover:bg-[#2D2D2D] dark:hover:text-orange-primary lg:flex"
+              className="hidden h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-muted)] hover:text-orange-dark dark:hover:text-orange-primary lg:flex"
             >
               <i
                 className={`fas ${
@@ -210,7 +238,7 @@ export default function Sidebar({
               type="button"
               onClick={onClose}
               aria-label="Fechar menu"
-              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-background hover:text-text dark:text-[#B0B0B0] dark:hover:bg-[#2D2D2D] dark:hover:text-[#F5F5F5] lg:hidden"
+              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--color-text)] lg:hidden"
             >
               <i className="fas fa-times text-lg" />
             </button>
@@ -226,7 +254,7 @@ export default function Sidebar({
           }`}
         >
           <p
-            className={`text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-[#929292] ${
+            className={`text-[11px] font-semibold uppercase tracking-wider text-[var(--text-subtle)] ${
               isCollapsed ? "lg:hidden" : ""
             }`}
           >
@@ -241,7 +269,7 @@ export default function Sidebar({
         </div>
 
         {/* Navegação */}
-        <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto px-3 pb-4">
+        <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain touch-pan-y px-3 pb-4">
           {menuItems.map((item) => (
             <NavLink
               key={item.path}
@@ -252,7 +280,7 @@ export default function Sidebar({
                 `group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors duration-200 ${
                   isActive
                     ? "bg-orange-primary/10 text-orange-dark dark:bg-orange-primary/15 dark:text-orange-primary"
-                    : "text-gray-600 hover:bg-background hover:text-orange-dark dark:text-[#B0B0B0] dark:hover:bg-[#2D2D2D] dark:hover:text-orange-primary"
+                    : "text-[var(--text-muted)] hover:bg-[var(--surface-muted)] hover:text-orange-dark dark:hover:text-orange-primary"
                 } ${
                   isCollapsed
                     ? "lg:justify-center lg:px-0"
@@ -266,7 +294,7 @@ export default function Sidebar({
                     className={`${item.icon} w-5 shrink-0 text-center text-base ${
                       isActive
                         ? "text-orange-primary"
-                        : "text-gray-400 group-hover:text-orange-primary dark:text-[#929292] dark:group-hover:text-orange-primary"
+                        : "text-[var(--text-subtle)] group-hover:text-orange-primary"
                     }`}
                   />
 
@@ -285,12 +313,12 @@ export default function Sidebar({
 
         {/* Preferências */}
         <div
-          className={`shrink-0 border-t border-gray-100 py-4 dark:border-[#383838] ${
+          className={`shrink-0 border-t border-[var(--border-color)] py-4 ${
             isCollapsed ? "px-3" : "px-6"
           }`}
         >
           <p
-            className={`mb-3 px-2 text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-[#929292] ${
+            className={`mb-3 px-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-subtle)] ${
               isCollapsed ? "lg:hidden" : ""
             }`}
           >
@@ -302,7 +330,7 @@ export default function Sidebar({
             type="button"
             onClick={() => setShowNotifications(true)}
             title={isCollapsed ? "Notificações" : undefined}
-            className={`flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-gray-600 transition-colors hover:bg-background hover:text-orange-dark dark:text-[#B0B0B0] dark:hover:bg-[#2D2D2D] dark:hover:text-orange-primary ${
+            className={`flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-muted)] hover:text-orange-dark dark:hover:text-orange-primary ${
               isCollapsed ? "lg:justify-center lg:px-0" : ""
             }`}
           >
@@ -344,7 +372,7 @@ export default function Sidebar({
                 ? `Aparência: ${themeLabels[themePreference]}`
                 : undefined
             }
-            className={`mt-1 flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-gray-600 transition-colors hover:bg-background hover:text-orange-dark dark:text-[#B0B0B0] dark:hover:bg-[#2D2D2D] dark:hover:text-orange-primary ${
+            className={`mt-1 flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-muted)] hover:text-orange-dark dark:hover:text-orange-primary ${
               isCollapsed ? "lg:justify-center lg:px-0" : ""
             }`}
           >
@@ -361,7 +389,7 @@ export default function Sidebar({
             </span>
 
             <span
-              className={`text-xs text-gray-400 dark:text-[#929292] ${
+              className={`text-xs text-[var(--text-subtle)] ${
                 isCollapsed ? "lg:hidden" : ""
               }`}
             >
@@ -372,7 +400,7 @@ export default function Sidebar({
 
         {/* Minha conta e terminar sessão */}
         <div
-          className={`shrink-0 border-t border-gray-100 py-3 dark:border-[#383838] ${
+          className={`shrink-0 border-t border-[var(--border-color)] py-3 ${
             isCollapsed ? "px-3" : "px-5"
           }`}
         >
@@ -384,7 +412,7 @@ export default function Sidebar({
               `flex items-center gap-3 rounded-lg p-2 transition-colors ${
                 isActive
                   ? "bg-orange-primary/10 dark:bg-orange-primary/15"
-                  : "hover:bg-background dark:hover:bg-[#2D2D2D]"
+                  : "hover:bg-[var(--surface-muted)]"
               } ${
                 isCollapsed ? "lg:justify-center" : ""
               }`
@@ -399,11 +427,11 @@ export default function Sidebar({
                 isCollapsed ? "lg:hidden" : ""
               }`}
             >
-              <p className="truncate text-xs font-semibold text-text">
+              <p className="truncate text-xs font-semibold text-[var(--color-text)]">
                 Minha conta
               </p>
 
-              <p className="mt-0.5 text-[11px] text-gray-400 dark:text-[#929292]">
+              <p className="mt-0.5 text-[11px] text-[var(--text-subtle)]">
                 Utilizador
               </p>
             </div>
@@ -414,7 +442,7 @@ export default function Sidebar({
             type="button"
             onClick={handleLogout}
             title={isCollapsed ? "Terminar sessão" : undefined}
-            className={`mt-1 flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-gray-500 transition-colors hover:bg-red-50 hover:text-red-600 dark:text-[#B0B0B0] dark:hover:bg-red-500/10 dark:hover:text-red-400 ${
+            className={`mt-1 flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-[var(--text-muted)] transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/10 dark:hover:text-red-400 ${
               isCollapsed ? "lg:justify-center lg:px-0" : ""
             }`}
           >
